@@ -21,6 +21,8 @@ npm start
 
 Then open <http://localhost:4200>.
 
+Run the tests with `npm test`.
+
 ## Use it as a wallpaper
 
 Run `npm run build`, then import `dist/wordclock2/browser/index.html` into the Wallpaper Engine editor.
