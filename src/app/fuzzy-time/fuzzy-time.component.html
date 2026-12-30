@@ -1,4 +1,4 @@
-@if (wordTime(); as wordTime) {
+@if (phrase(); as phrase) {
   <div
     class="clock-text"
     [style.color]="settingsService.fontColor()"
@@ -6,33 +6,14 @@
     [style.font-size.px]="settingsService.fontSize()"
     animate.enter="fade-in-enter"
     animate.leave="fade-in-leave">
-    <span>It's&nbsp;</span>
-    @if (wordTime.preposition) {
-      <span>{{ wordTime.preposition }}</span>
+    @for (line of phrase.lines; track $index) {
+      <div>{{ line }}&#32;</div>
     }
-    @if (wordTime.minute) {
-      <span>
-        <br />
-        {{ wordTime.minute }}
-      </span>
+    @if (phrase.period && settingsService.timePeriodEnabled()) {
+      <div>{{ phrase.period }}&#32;</div>
     }
-    @if (wordTime.hour) {
-      <span>
-        <br />
-        {{ wordTime.hour }}
-      </span>
-    }
-    @if (wordTime.period && settingsService.timePeriodEnabled()) {
-      <span>
-        <br />
-        {{ wordTime.period }}
-      </span>
-    }
-    @if (wordTime.weekDay && settingsService.weekDayEnabled()) {
-      <span>
-        <br />
-        on {{ wordTime.weekDay }}
-      </span>
+    @if (settingsService.weekDayEnabled()) {
+      <div>{{ phrase.weekday }}</div>
     }
   </div>
 }

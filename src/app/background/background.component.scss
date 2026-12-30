@@ -1,0 +1,117 @@
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+// Layers move by whole tiles, so that each loop is seamless
+.effect,
+.effect::before,
+.effect::after {
+  position: absolute;
+  inset: 0;
+}
+
+.effect::before,
+.effect::after {
+  content: '';
+}
+
+.stars {
+  background-image: url('./stars.svg');
+}
+
+.rain::before,
+.rain::after,
+.drizzle::before {
+  inset: -400px 0 0;
+  background-image: url('./rain.svg');
+  animation: fall 0.7s linear infinite;
+}
+
+.rain::after {
+  background-position: 130px 90px;
+  opacity: 0.6;
+  animation-duration: 1.1s;
+}
+
+.drizzle::before {
+  opacity: 0.5;
+  animation-duration: 1.4s;
+}
+
+.snow::before,
+.snow::after {
+  inset: -400px 0 0;
+  background-image: url('./snow.svg');
+  animation: fall 12s linear infinite;
+}
+
+.snow::after {
+  background-position: 170px 210px;
+  opacity: 0.6;
+  animation-duration: 19s;
+}
+
+.clouds::before,
+.fog::before,
+.fog::after {
+  right: -1600px;
+  background: url('./clouds.svg') repeat-x;
+  animation: drift 160s linear infinite;
+}
+
+.fog::before,
+.fog::after {
+  background-position: 0 35%;
+  background-size: 1600px 700px;
+}
+
+.fog::after {
+  background-position: 700px 100%;
+  animation-duration: 100s;
+}
+
+.lightning {
+  background: #dfe8ff;
+  opacity: 0;
+  animation: flash 13s linear infinite;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(400px);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-1600px);
+  }
+}
+
+@keyframes flash {
+  0%,
+  94%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+
+  95% {
+    opacity: 0.22;
+  }
+
+  97% {
+    opacity: 0.12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .effect,
+  .effect::before,
+  .effect::after {
+    animation: none;
+  }
+}

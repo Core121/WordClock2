@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { SettingsService } from '../services/settings.service';
 import { WeatherService } from '../services/weather.service';
 
@@ -16,4 +16,5 @@ import { WeatherService } from '../services/weather.service';
 export class WeatherComponent {
   protected readonly settingsService = inject(SettingsService);
   protected readonly weatherService = inject(WeatherService);
+  protected readonly language = computed(() => this.settingsService.language());
 }

@@ -132,6 +132,10 @@ export class WordTime {
         return lateTimes[Math.floor(Math.random() * lateTimes.length)];
       }
       default: {
+        if (Math.random() >= 0.98) {
+          const surprise = ['believe it or not,', 'somehow already', 'officially'];
+          return surprise[Math.floor(Math.random() * surprise.length)];
+        }
         const onTimes = ['exactly', 'precisely', 'now', '', 'bang on', 'on the dot of'];
         return onTimes[Math.floor(Math.random() * onTimes.length)];
       }

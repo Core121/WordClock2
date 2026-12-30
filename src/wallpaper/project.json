@@ -1,0 +1,202 @@
+{
+  "title": "WordClock2",
+  "description": "A clock that tells the time the way people do.",
+  "type": "web",
+  "file": "index.html",
+  "preview": "preview.jpg",
+  "tags": ["Unspecified"],
+  "contentrating": "Everyone",
+  "general": {
+    "properties": {
+      "clockstyle": {
+        "order": 0,
+        "text": "Clock style",
+        "type": "combo",
+        "value": "words",
+        "options": [
+          {
+            "label": "Words",
+            "value": "words"
+          },
+          {
+            "label": "Letter grid",
+            "value": "grid"
+          }
+        ]
+      },
+      "language": {
+        "order": 1,
+        "text": "Language",
+        "type": "combo",
+        "value": "en",
+        "options": [
+          {
+            "label": "English",
+            "value": "en"
+          },
+          {
+            "label": "Español",
+            "value": "es"
+          },
+          {
+            "label": "Deutsch",
+            "value": "de"
+          },
+          {
+            "label": "Français",
+            "value": "fr"
+          }
+        ]
+      },
+      "fontcolor": {
+        "order": 2,
+        "text": "Text color",
+        "type": "color",
+        "value": "1 1 1"
+      },
+      "fontsize": {
+        "order": 3,
+        "text": "Text size",
+        "type": "slider",
+        "value": 96,
+        "min": 20,
+        "max": 300,
+        "fraction": false
+      },
+      "textalignment": {
+        "order": 4,
+        "text": "Alignment",
+        "type": "combo",
+        "value": "left",
+        "options": [
+          {
+            "label": "Left",
+            "value": "left"
+          },
+          {
+            "label": "Center",
+            "value": "center"
+          },
+          {
+            "label": "Right",
+            "value": "right"
+          }
+        ]
+      },
+      "timeperiod": {
+        "order": 5,
+        "text": "Time of day",
+        "type": "bool",
+        "value": false,
+        "condition": "clockstyle.value == \"words\""
+      },
+      "weekday": {
+        "order": 6,
+        "text": "Weekday",
+        "type": "bool",
+        "value": false,
+        "condition": "clockstyle.value == \"words\""
+      },
+      "specialdays": {
+        "order": 7,
+        "text": "Holiday messages",
+        "type": "bool",
+        "value": false
+      },
+      "birthday": {
+        "order": 8,
+        "text": "Birthday (M-D)",
+        "type": "textinput",
+        "value": ""
+      },
+      "background": {
+        "order": 9,
+        "text": "Background",
+        "type": "combo",
+        "value": "color",
+        "options": [
+          {
+            "label": "Solid color",
+            "value": "color"
+          },
+          {
+            "label": "Sky",
+            "value": "sky"
+          },
+          {
+            "label": "Live weather",
+            "value": "weather"
+          }
+        ]
+      },
+      "backgroundcolor": {
+        "order": 10,
+        "text": "Background color",
+        "type": "color",
+        "value": "0 0 0",
+        "condition": "background.value == \"color\""
+      },
+      "weather": {
+        "order": 11,
+        "text": "Weather",
+        "type": "combo",
+        "value": "off",
+        "options": [
+          {
+            "label": "Off",
+            "value": "off"
+          },
+          {
+            "label": "Text",
+            "value": "text"
+          },
+          {
+            "label": "Icon",
+            "value": "icon"
+          }
+        ]
+      },
+      "weatherlocation": {
+        "order": 12,
+        "text": "Location",
+        "type": "textinput",
+        "value": "",
+        "condition": "weather.value != \"off\" || background.value != \"color\""
+      },
+      "weatherposition": {
+        "order": 13,
+        "text": "Weather position",
+        "type": "combo",
+        "value": "bottom",
+        "options": [
+          {
+            "label": "Bottom",
+            "value": "bottom"
+          },
+          {
+            "label": "Top",
+            "value": "top"
+          }
+        ],
+        "condition": "weather.value != \"off\" || background.value != \"color\""
+      },
+      "temperatureunit": {
+        "order": 14,
+        "text": "Temperature unit",
+        "type": "combo",
+        "value": "fahrenheit",
+        "options": [
+          {
+            "label": "Fahrenheit",
+            "value": "fahrenheit"
+          },
+          {
+            "label": "Celsius",
+            "value": "celsius"
+          }
+        ],
+        "condition": "weather.value != \"off\""
+      }
+    }
+  }
+}

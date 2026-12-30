@@ -1,14 +1,20 @@
 @if (weatherService.weather(); as weather) {
   <div class="weather">
-    @if (settingsService.weatherDisplay() === 'icon') {
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)" [srcset]="'assets/weather/static/' + weather.icon + '.svg'" />
-        <img class="icon" alt="" [src]="'assets/weather/' + weather.icon + '.svg'" />
-      </picture>
-      <span class="current">{{ weather.current }}°</span>
-      <span class="range">{{ weather.condition }} · H {{ weather.high }}° L {{ weather.low }}°</span>
-    } @else {
-      <span>It's {{ weather.current }}° now. {{ weather.condition }} today, with a high of {{ weather.high }}° and a low of {{ weather.low }}°.</span>
+    @switch (settingsService.weatherDisplay()) {
+      @case ('icon') {
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" [srcset]="'assets/weather/static/' + weather.icon + '.svg'" />
+          <img class="icon" alt="" [src]="'assets/weather/' + weather.icon + '.svg'" />
+        </picture>
+        <span class="current">{{ weather.current }}°</span>
+        <span class="range">
+          {{ language().conditions[weather.condition] }} · {{ language().highLow[0] }} {{ weather.high }}° {{ language().highLow[1] }}
+          {{ weather.low }}°
+        </span>
+      }
+      @case ('text') {
+        <span>{{ language().describeWeather(weather, language().conditions[weather.condition]) }}</span>
+      }
     }
     <div class="credit">
       {{ weatherService.placeName() }} ·
@@ -16,5 +22,5 @@
     </div>
   </div>
 } @else if (weatherService.unknownLocation(); as location) {
-  <div class="weather">Can't find “{{ location }}”. Try just the city.</div>
+  <div class="weather">{{ language().unknownLocation(location) }}</div>
 }

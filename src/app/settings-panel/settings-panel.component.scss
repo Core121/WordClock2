@@ -1,0 +1,85 @@
+:host {
+  color: #fff;
+  color-scheme: dark;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gear {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(40 40 40 / 80%);
+  opacity: 0;
+  transition: opacity 300ms;
+
+  &.shown,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+svg {
+  display: block;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.panel {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(320px, 100vw - 32px);
+  max-height: calc(100vh - 80px);
+  padding: 8px 16px 16px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: rgb(28 28 28 / 95%);
+}
+
+label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+}
+
+select,
+input[type='text'],
+input[type='range'] {
+  box-sizing: border-box;
+  width: 150px;
+  font: inherit;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+
+  button {
+    padding: 6px 12px;
+    border: 1px solid rgb(255 255 255 / 30%);
+    border-radius: 6px;
+    background: none;
+  }
+}

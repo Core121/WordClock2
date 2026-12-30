@@ -1,0 +1,56 @@
+<button
+  #button
+  type="button"
+  class="gear"
+  aria-label="Settings"
+  aria-controls="settings"
+  [attr.aria-expanded]="isOpen()"
+  [class.shown]="isButtonShown() || isOpen()"
+  (click)="toggle()">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 7h9m5 0h2M4 17h2m5 0h9" />
+    <circle cx="15.5" cy="7" r="2.5" />
+    <circle cx="8.5" cy="17" r="2.5" />
+  </svg>
+</button>
+@if (isOpen()) {
+  <section id="settings" class="panel" aria-label="Settings">
+    @for (property of properties(); track property.key) {
+      <label>
+        <span>{{ property.label }}</span>
+        @switch (property.type) {
+          @case ('combo') {
+            <select #input (change)="change(property.key, input.value)">
+              @for (option of property.options; track option.value) {
+                <option [value]="option.value" [selected]="option.value === property.value()">{{ option.label }}</option>
+              }
+            </select>
+          }
+          @case ('bool') {
+            <input #input type="checkbox" [checked]="property.value()" (change)="change(property.key, input.checked)" />
+          }
+          @case ('color') {
+            <input #input type="color" [value]="property.value()" (input)="change(property.key, input.value)" />
+          }
+          @case ('slider') {
+            <input
+              #input
+              type="range"
+              [min]="property.min"
+              [max]="property.max"
+              [value]="property.value()"
+              (input)="change(property.key, input.value)" />
+          }
+          @case ('textinput') {
+            <input #input type="text" [placeholder]="property.placeholder" [value]="property.value()" (change)="change(property.key, input.value)" />
+          }
+        }
+      </label>
+    }
+    <div class="actions">
+      <button type="button" (click)="copyLink()">Copy link</button>
+      <button type="button" (click)="reset()">Reset</button>
+      <span role="status">{{ copyStatus() }}</span>
+    </div>
+  </section>
+}

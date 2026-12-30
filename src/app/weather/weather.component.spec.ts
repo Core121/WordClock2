@@ -21,8 +21,8 @@ describe('WeatherComponent', () => {
       return Response.json(place ? { results: [place] } : {});
     }
     return Response.json({
-      current: { temperature_2m: temperature },
-      daily: { weather_code: [61], temperature_2m_max: [52.4], temperature_2m_min: [40.6] },
+      current: { temperature_2m: temperature, weather_code: 3, is_day: 1 },
+      daily: { weather_code: [61], temperature_2m_max: [52.4], temperature_2m_min: [40.6], sunrise: [1798640400], sunset: [1798674300] },
     });
   });
 
@@ -87,6 +87,23 @@ describe('WeatherComponent', () => {
     expect(forecasts()[0].searchParams.get('longitude')).toBe('-105');
     expect(forecasts()[0].searchParams.get('temperature_unit')).toBe('fahrenheit');
     expect(forecasts()[0].searchParams.get('timezone')).toBe('auto');
+  });
+
+  it('loads and credits the weather for a background, without showing it', async () => {
+    settings.background.set('weather');
+    settings.weatherLocation.set('Denver');
+    await settle();
+
+    expect(text()).toBe('Denver, Colorado · Weather data by Open-Meteo.com');
+  });
+
+  it('describes the weather in the chosen language', async () => {
+    settings.languageCode.set('fr');
+    settings.weatherDisplay.set('text');
+    settings.weatherLocation.set('Denver');
+    await settle();
+
+    expect(text()).toContain("48° en ce moment. Aujourd'hui, pluvieux, maximum 52° et minimum 41°.");
   });
 
   it('switches to an icon without another request', async () => {

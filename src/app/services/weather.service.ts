@@ -18,17 +18,17 @@ interface GeocodingResponse {
 }
 
 interface ForecastResponse {
-  current: { temperature_2m: number };
-  daily: { weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[] };
+  current: { temperature_2m: number; weather_code: number; is_day: number };
+  daily: { weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; sunrise: number[]; sunset: number[] };
 }
 
 @Service()
 export class WeatherService {
   private readonly settingsService = inject(SettingsService);
 
-  private readonly location = computed(() =>
-    this.settingsService.weatherDisplay() === 'off' ? undefined : this.settingsService.weatherLocation().trim() || undefined
-  );
+  private readonly isNeeded = computed(() => this.settingsService.weatherDisplay() !== 'off' || this.settingsService.background() !== 'color');
+
+  private readonly location = computed(() => (this.isNeeded() ? this.settingsService.weatherLocation().trim() || undefined : undefined));
 
   private readonly place = resource({
     params: () => this.location(),
@@ -86,9 +86,10 @@ export class WeatherService {
     const query = new URLSearchParams({
       latitude: `${latitude}`,
       longitude: `${longitude}`,
-      current: 'temperature_2m',
-      daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+      current: 'temperature_2m,weather_code,is_day',
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset',
       temperature_unit: unit,
+      timeformat: 'unixtime',
       timezone: 'auto',
       forecast_days: '1',
     });
@@ -99,6 +100,10 @@ export class WeatherService {
       high: Math.round(daily.temperature_2m_max[0]),
       low: Math.round(daily.temperature_2m_min[0]),
       ...describeWeatherCode(daily.weather_code[0]),
+      conditionNow: describeWeatherCode(current.weather_code).condition,
+      isDay: current.is_day === 1,
+      sunrise: daily.sunrise[0] * 1000,
+      sunset: daily.sunset[0] * 1000,
     };
   }
 

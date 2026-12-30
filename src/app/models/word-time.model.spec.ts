@@ -64,7 +64,7 @@ describe('WordTime', () => {
       random.mockReturnValue(0);
       expect(at(9, minute).preposition).toBe(first);
 
-      random.mockReturnValue(0.999);
+      random.mockReturnValue(0.97);
       expect(at(9, minute).preposition).toBe(last);
     });
   });
