@@ -21,7 +21,11 @@
     }
     <div class="credit">
       {{ weatherService.placeName() }} ·
-      <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+      @if (weatherService.isSample) {
+        Sample weather
+      } @else {
+        <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+      }
     </div>
   </div>
 } @else if (weatherService.unknownLocation(); as location) {
