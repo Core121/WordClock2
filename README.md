@@ -33,12 +33,20 @@ Run the tests with `npm test`.
 
 ## Use it as a wallpaper
 
-1. Run `npm run build`.
-2. In Wallpaper Engine, open the Wallpaper Editor and drag `dist/wordclock2/browser/index.html` onto **Create Wallpaper**.
-3. Choose **Edit > Open in Explorer**, then close the editor.
-4. Replace the `project.json` in that folder with the one from `dist/wordclock2/browser`. It adds all the settings below.
+You need [Node.js](https://nodejs.org/) 22 or later.
 
-To share it on the Steam Workshop, open it in the editor and choose **Workshop > Share Wallpaper on Workshop**.
+1. Download `wordclock2-wallpaper.zip` from the [latest release](https://github.com/Core121/WordClock2/releases/latest) and extract it. Or run `npm ci` and `npm run wallpaper`, then use the `dist/wallpaper` folder.
+2. If you don't have a project for the clock yet, open the Wallpaper Editor in Wallpaper Engine and drag `app/index.html` onto **Create Wallpaper**.
+3. Open the project in the editor, choose **Edit > Open in Explorer** and copy the folder's path. Then close the editor.
+4. In the extracted folder, run this with your project's path:
+
+   ```bash
+   node update-wallpaper.mjs "C:\path\to\your\project"
+   ```
+
+The script updates the clock and adds all the settings below. It keeps your title, preview, Workshop item and the default values you chose. The previous version goes in the `backups` folder next to the script.
+
+To publish the update, open the project in the editor and choose **Workshop > Share Wallpaper on Workshop**.
 
 ## Use it in a browser
 

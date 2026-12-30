@@ -1,0 +1,28 @@
+name: Package wallpaper
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --watch=false
+      - run: npm run test:scripts
+      - run: npm run wallpaper
+      - run: zip -r ../wordclock2-wallpaper.zip .
+        working-directory: dist/wallpaper
+      - run: gh release upload "$TAG" dist/wordclock2-wallpaper.zip --clobber
