@@ -22,7 +22,9 @@ export class SettingsPanelComponent {
   protected readonly isOpen = signal(false);
   protected readonly isButtonShown = signal(false);
   protected readonly copyStatus = signal('');
-  protected readonly properties = computed(() => this.settingsService.properties.filter(({ isShown }) => isShown?.() ?? true));
+  protected readonly properties = computed(() =>
+    this.settingsService.properties.filter(({ type, isShown }) => type !== 'file' && (isShown?.() ?? true))
+  );
 
   #hideTimer?: ReturnType<typeof setTimeout>;
 

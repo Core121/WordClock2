@@ -49,6 +49,17 @@ describe('BackgroundComponent', () => {
     expect(effects()).toEqual(['stars']);
   });
 
+  it('shows an image over the solid color only', () => {
+    const image = () => (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.image');
+    TestBed.inject(SettingsService).backgroundImage.set('C%3A/My%20Pictures/sun.jpg');
+    show('color', 12);
+    expect(image()?.style.backgroundImage).toBe('url("file:///C%3A/My%20Pictures/sun.jpg")');
+
+    fixture.destroy();
+    show('sky', 12);
+    expect(image()).toBeNull();
+  });
+
   it('keeps the weather out of the plain sky', () => {
     show('sky', 12, 'stormy');
     expect(effects()).toEqual([]);

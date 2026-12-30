@@ -11,7 +11,8 @@ A customizable web wallpaper for [Wallpaper Engine](https://www.wallpaperengine.
 ## Features
 
 - Rounds to the nearest five minutes, with wording that hints at how close it is ("exactly", "almost", "a little after")
-- Fades between times
+- Fades between times, types them out or changes at once
+- Sits at the top, middle or bottom of the screen
 - Words or a classic letter grid
 - English, Spanish, German and French
 - Optional sky background that follows the sun, or live weather with rain, snow, fog and lightning
@@ -65,13 +66,16 @@ The keys are for Wallpaper Engine and the page address, such as <https://core121
 | `fontcolor` | Color (default white) | Text color |
 | `fontsize` | 20 to 300 (default 96) | Text size in pixels. The grid shrinks to fit the screen. |
 | `textalignment` | `left` (default), `center` or `right` | Alignment |
+| `clockposition` | `top` (default), `middle` or `bottom` | Where the clock goes on the screen |
+| `textchange` | `fade` (default), `type` or `instant` | How the words change |
 | `timeperiod` | `true` or `false` (default) | Show the time of day, with words only |
 | `weekday` | `true` or `false` (default) | Show the weekday, with words only |
 | `specialdays` | `true` or `false` (default) | Show a message on holidays |
 | `birthday` | Month and day, such as `5-14` | Show a message on this day |
 | `background` | `color` (default), `sky` or `weather` | Solid color, the sky, or the sky with the current weather |
 | `backgroundcolor` | Color (default black) | Color of the solid background |
-| `weather` | `off` (default), `text` or `icon` | How today's weather is shown |
+| `backgroundimage` | Image file, in Wallpaper Engine only | Covers the solid background |
+| `weather` | `off` (default), `text`, `icon` or `advice` | How today's weather is shown. Advice is a tip such as "Bring a sweater". |
 | `weatherlocation` | City, such as `Denver, CO` or `London, UK` | Where the weather is for |
 | `weatherposition` | `bottom` (default) or `top` | Where the weather goes on the screen |
 | `temperatureunit` | `fahrenheit` (default) or `celsius` | Temperature unit |

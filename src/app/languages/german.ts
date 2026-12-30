@@ -87,6 +87,17 @@ export const german: Language = {
     mixed: 'wechselhaft',
   },
   describeWeather: ({ current, high, low }, condition) => `Jetzt ${current}°. Heute ${condition}, Höchstwert ${high}°, Tiefstwert ${low}°.`,
+  advice: {
+    icy: 'Vorsicht, draußen ist es glatt.',
+    snowy: 'Heute schneit es. Zieh Stiefel an.',
+    stormy: 'Heute gibt es Gewitter. Bleib lieber drinnen.',
+    rainy: 'Nimm einen Regenschirm mit.',
+    freezing: 'Es ist eiskalt. Pack dich warm ein.',
+    cold: 'Es ist kalt. Nimm einen Pullover mit.',
+    mild: 'Zeit für eine leichte Jacke.',
+    warm: 'Schön draußen. Du brauchst keine Jacke.',
+    hot: 'Es ist heiß. Trink genug Wasser.',
+  },
   highLow: ['Max', 'Min'],
   unknownLocation: location => `„${location}“ wurde nicht gefunden. Versuch es nur mit der Stadt.`,
   occasions: {

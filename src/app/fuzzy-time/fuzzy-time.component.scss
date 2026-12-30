@@ -4,12 +4,19 @@
   font-family: 'Product Sans', Helvetica, Arial, sans-serif;
   line-height: normal;
   margin: 0 10%;
+}
+
+.fades {
   opacity: 1;
   transition: opacity 1000ms ease-in-out;
 
   @starting-style {
     opacity: 0;
   }
+}
+
+.untyped {
+  visibility: hidden;
 }
 
 .fade-in-active {

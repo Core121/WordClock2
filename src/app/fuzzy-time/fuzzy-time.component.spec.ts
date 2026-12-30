@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ClockService } from '../services/clock.service';
 import { SettingsService } from '../services/settings.service';
 import { FuzzyTimeComponent } from './fuzzy-time.component';
 
@@ -52,6 +53,54 @@ describe('FuzzyTimeComponent', () => {
 
     await advance(100);
     expect(text()).toBe("It's a little after nine");
+  });
+
+  it('changes at once', async () => {
+    TestBed.inject(SettingsService).textChange.set('instant');
+    createAt(9, 0, 59);
+    await advance(1_000);
+    expect(text()).toBe("It's a little after nine");
+  });
+
+  it('shows the whole time if paused while typing', async () => {
+    TestBed.inject(SettingsService).textChange.set('type');
+    createAt(9, 0, 59);
+    await advance(1_400);
+    const untyped = () => [...clock()!.querySelectorAll('.untyped')].map(({ textContent }) => textContent.trim()).join('');
+    expect(untyped()).not.toBe('');
+
+    TestBed.inject(ClockService).isPaused.set(true);
+    fixture.detectChanges();
+    expect(untyped()).toBe('');
+  });
+
+  it('keeps the wording when the weekday is turned on', () => {
+    createAt(9, 0);
+    vi.mocked(Math.random).mockReturnValue(0.3);
+    TestBed.inject(SettingsService).weekDayEnabled.set(true);
+    fixture.detectChanges();
+    expect(text()).toBe("It's exactly nine on Wednesday");
+  });
+
+  it('deletes the time, then types the new one', async () => {
+    const shown = () =>
+      [...clock()!.children]
+        .map(line => line.querySelector('span:not(.untyped)')?.textContent)
+        .join(' ')
+        .trim();
+    TestBed.inject(SettingsService).textChange.set('type');
+    createAt(9, 0, 59);
+    await advance(1_100);
+    expect("It's exactly nine").toContain(shown());
+    expect(shown()).not.toBe("It's exactly nine");
+
+    await advance(500);
+    await advance(400);
+    expect("It's a little after nine").toContain(shown());
+    expect(shown()).not.toBe("It's a little after nine");
+
+    await advance(3_000);
+    expect(shown()).toBe("It's a little after nine");
   });
 
   it('shows the time of day and weekday only when enabled', () => {

@@ -17,6 +17,7 @@ export class SavedSettingsService {
     const query = new URLSearchParams(this.document.location.search);
     const saved = this.read();
     this.#isShared = this.settingsService.properties.some(({ key }) => query.has(key));
+    query.delete('backgroundimage'); // Only Wallpaper Engine can offer a file
     this.settingsService.apply(this.#isShared ? { ...this.pickPrivate(saved), ...Object.fromEntries(query) } : saved);
   }
 

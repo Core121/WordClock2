@@ -1,4 +1,4 @@
-import { describeWeatherCode } from './weather.model';
+import { chooseAdvice, Condition, describeWeatherCode } from './weather.model';
 
 describe('describeWeatherCode', () => {
   it.each([
@@ -18,5 +18,19 @@ describe('describeWeatherCode', () => {
       expect(describeWeatherCode(code).condition).toBe(condition);
       expect(describeWeatherCode(code).icon).toBe(icon);
     }
+  });
+});
+
+describe('chooseAdvice', () => {
+  it.each<[Condition, number, string]>([
+    ['snowy', -5, 'snowy'],
+    ['drizzly', 25, 'rainy'],
+    ['sunny', 0, 'freezing'],
+    ['cloudy', 8, 'cold'],
+    ['foggy', 15, 'mild'],
+    ['sunny', 24, 'warm'],
+    ['sunny', 33, 'hot'],
+  ])('for %s at %i°C is %s', (condition, celsius, advice) => {
+    expect(chooseAdvice(condition, celsius)).toBe(advice);
   });
 });

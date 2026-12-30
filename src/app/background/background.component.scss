@@ -1,8 +1,14 @@
-.sky {
+.sky,
+.image {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
+}
+
+.image {
+  background-position: center;
+  background-size: cover;
 }
 
 // Layers move by whole tiles, so that each loop is seamless

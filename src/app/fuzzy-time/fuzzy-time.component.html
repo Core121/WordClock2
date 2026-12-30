@@ -1,19 +1,17 @@
-@if (phrase(); as phrase) {
+@if (lines().length) {
   <div
     class="clock-text"
+    [class.fades]="settingsService.textChange() === 'fade'"
     [style.color]="settingsService.fontColor()"
     [style.text-align]="settingsService.textAlignment()"
     [style.font-size]="occasionService.textSize()"
     animate.enter="fade-in-enter"
     animate.leave="fade-in-leave">
-    @for (line of phrase.lines; track $index) {
-      <div>{{ line }}&#32;</div>
-    }
-    @if (phrase.period && settingsService.timePeriodEnabled()) {
-      <div>{{ phrase.period }}&#32;</div>
-    }
-    @if (settingsService.weekDayEnabled()) {
-      <div>{{ phrase.weekday }}</div>
+    @for (line of lines(); track $index) {
+      <div>
+        <span [textContent]="line.shown"></span>
+        <span class="untyped" [textContent]="line.hidden"></span>
+      </div>
     }
   </div>
 }

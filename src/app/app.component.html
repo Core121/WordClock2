@@ -1,5 +1,5 @@
 <app-background />
-<div class="layout">
+<div [class]="['layout', settingsService.clockPosition()]">
   <main>
     @if (settingsService.clockStyle() === 'grid') {
       <app-letter-grid />

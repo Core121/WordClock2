@@ -1,9 +1,12 @@
 export type Condition = 'sunny' | 'mostly sunny' | 'partly cloudy' | 'cloudy' | 'foggy' | 'drizzly' | 'icy' | 'rainy' | 'snowy' | 'stormy' | 'mixed';
 
+export type Advice = 'icy' | 'snowy' | 'stormy' | 'rainy' | 'freezing' | 'cold' | 'mild' | 'warm' | 'hot';
+
 export interface Weather {
   current: number;
   high: number;
   low: number;
+  advice: Advice;
   /** What to expect today. */
   condition: Condition;
   /** What it is like right now. */
@@ -57,4 +60,25 @@ export function describeWeatherCode(code: number): Pick<Weather, 'condition' | '
     default:
       return { condition: 'mixed', icon: 'thermometer' };
   }
+}
+
+/** Picks what matters most to someone going out, from today's conditions and the current temperature. */
+export function chooseAdvice(condition: Condition, celsius: number): Advice {
+  switch (condition) {
+    case 'icy':
+    case 'snowy':
+    case 'stormy':
+    case 'rainy':
+      return condition;
+    case 'drizzly':
+      return 'rainy';
+  }
+  if (celsius <= 0) {
+    return 'freezing';
+  } else if (celsius <= 12) {
+    return 'cold';
+  } else if (celsius <= 19) {
+    return 'mild';
+  }
+  return celsius < 29 ? 'warm' : 'hot';
 }

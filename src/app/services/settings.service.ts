@@ -2,8 +2,10 @@ import { computed, Service, signal, WritableSignal } from '@angular/core';
 import { LanguageCode, LANGUAGES } from '../languages';
 
 export type ClockStyle = 'words' | 'grid';
+export type ClockPosition = 'top' | 'middle' | 'bottom';
+export type TextChange = 'fade' | 'type' | 'instant';
 export type Background = 'color' | 'sky' | 'weather';
-export type WeatherDisplay = 'off' | 'text' | 'icon';
+export type WeatherDisplay = 'off' | 'text' | 'icon' | 'advice';
 export type WeatherPosition = 'top' | 'bottom';
 export type TemperatureUnit = 'fahrenheit' | 'celsius';
 
@@ -22,7 +24,9 @@ export type Property =
   | (PropertyBase<boolean> & { type: 'bool' })
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   | (PropertyBase<any> & { type: 'combo'; options: { label: string; value: string }[] })
-  | (PropertyBase<string> & { type: 'textinput'; placeholder: string; isPrivate?: boolean });
+  | (PropertyBase<string> & { type: 'textinput'; placeholder: string; isPrivate?: boolean })
+  /** A picture on the computer, which only Wallpaper Engine can offer. */
+  | (PropertyBase<string> & { type: 'file' });
 
 @Service()
 export class SettingsService {
@@ -34,6 +38,10 @@ export class SettingsService {
   readonly weekDayEnabled = signal(false);
   readonly languageCode = signal<LanguageCode>('en');
   readonly clockStyle = signal<ClockStyle>('words');
+  readonly clockPosition = signal<ClockPosition>('top');
+  readonly textChange = signal<TextChange>('fade');
+  /** An encoded path, such as C%3A/Pictures/sun.jpg. */
+  readonly backgroundImage = signal('');
   readonly background = signal<Background>('color');
   readonly specialDaysEnabled = signal(false);
   readonly birthday = signal('');
@@ -81,6 +89,29 @@ export class SettingsService {
         { label: 'Right', value: 'right' },
       ],
     },
+    {
+      key: 'clockposition',
+      label: 'Clock position',
+      type: 'combo',
+      value: this.clockPosition,
+      options: [
+        { label: 'Top', value: 'top' },
+        { label: 'Middle', value: 'middle' },
+        { label: 'Bottom', value: 'bottom' },
+      ],
+    },
+    {
+      key: 'textchange',
+      label: 'Text change',
+      type: 'combo',
+      value: this.textChange,
+      options: [
+        { label: 'Fade', value: 'fade' },
+        { label: 'Type', value: 'type' },
+        { label: 'Instant', value: 'instant' },
+      ],
+      isShown: () => this.clockStyle() === 'words',
+    },
     { key: 'timeperiod', label: 'Time of day', type: 'bool', value: this.timePeriodEnabled, isShown: () => this.clockStyle() === 'words' },
     { key: 'weekday', label: 'Weekday', type: 'bool', value: this.weekDayEnabled, isShown: () => this.clockStyle() === 'words' },
     { key: 'specialdays', label: 'Holiday messages', type: 'bool', value: this.specialDaysEnabled },
@@ -103,6 +134,7 @@ export class SettingsService {
       value: this.backgroundColor,
       isShown: () => this.background() === 'color',
     },
+    { key: 'backgroundimage', label: 'Background image', type: 'file', value: this.backgroundImage, isShown: () => this.background() === 'color' },
     {
       key: 'weather',
       label: 'Weather',
@@ -112,6 +144,7 @@ export class SettingsService {
         { label: 'Off', value: 'off' },
         { label: 'Text', value: 'text' },
         { label: 'Icon', value: 'icon' },
+        { label: 'Friendly advice', value: 'advice' },
       ],
     },
     {
@@ -142,7 +175,7 @@ export class SettingsService {
         { label: 'Fahrenheit', value: 'fahrenheit' },
         { label: 'Celsius', value: 'celsius' },
       ],
-      isShown: () => this.weatherDisplay() !== 'off',
+      isShown: () => this.weatherDisplay() === 'text' || this.weatherDisplay() === 'icon',
     },
   ];
 
@@ -186,6 +219,7 @@ export class SettingsService {
         property.value.set(property.options.some(option => option.value === value) ? value : this.#defaults.get(property.key));
         break;
       case 'textinput':
+      case 'file':
         property.value.set(String(value));
         break;
     }

@@ -1,4 +1,4 @@
-import { Condition, Weather } from '../models/weather.model';
+import { Advice, Condition, Weather } from '../models/weather.model';
 import { Occasion } from '../models/occasion.model';
 
 export interface TimePhrase {
@@ -27,6 +27,7 @@ export interface Language {
   gridWords(time: Date): GridWords;
   conditions: Record<Condition, string>;
   describeWeather(weather: Weather, condition: string): string;
+  advice: Record<Advice, string>;
   highLow: [high: string, low: string];
   unknownLocation(location: string): string;
   occasions: Record<Occasion, string>;
