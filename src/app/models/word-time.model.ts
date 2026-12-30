@@ -141,7 +141,7 @@ export class WordTime {
       }
       default: {
         if (Math.random() >= 0.98) {
-          const surprise = ['apparently', 'somehow already', 'officially'];
+          const surprise = ['somehow already', 'officially'];
           return surprise[Math.floor(Math.random() * surprise.length)];
         }
         const onTimes = ['exactly', 'precisely', 'now', '', 'bang on'];
