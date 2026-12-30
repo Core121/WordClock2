@@ -1,27 +1,37 @@
-# Wordclock2
+# WordClock2
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 13.3.4.
+A clock that tells the time the way people do: *"It's just about twenty-five past one."*
 
-## Development server
+Built with Angular. Runs in a browser, or as a customizable web wallpaper in [Wallpaper Engine](https://www.wallpaperengine.io/).
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+![WordClock2 showing the time in words](docs/screenshot.jpg)
 
-## Code scaffolding
+## Features
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- Rounds to the nearest five minutes, with wording that hints at how close it is ("exactly", "almost", "a little after")
+- Fades between times
+- Optional time of day ("in the evening") and weekday
 
-## Build
+## Run it
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```bash
+npm ci
+npm start
+```
 
-## Running unit tests
+Then open <http://localhost:4200>.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Use it as a wallpaper
 
-## Running end-to-end tests
+Run `npm run build`, then import `dist/wordclock2/browser/index.html` into the Wallpaper Engine editor.
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+To make it customizable, add user properties with these keys:
 
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+| Key | Type | Controls |
+| --- | --- | --- |
+| `fontcolor` | Color | Text color |
+| `backgroundcolor` | Color | Background color |
+| `fontsize` | Number | Text size in pixels (default 96) |
+| `textalignment` | `left`, `center` or `right` | Text alignment |
+| `timeperiod` | Boolean | Show the time of day |
+| `weekday` | Boolean | Show the weekday |
