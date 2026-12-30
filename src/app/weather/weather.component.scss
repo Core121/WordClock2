@@ -1,0 +1,40 @@
+.weather {
+  position: fixed;
+  right: calc(10% + 6px);
+  bottom: 5vh;
+  left: calc(10% + 6px);
+  font-family: 'Product Sans', Helvetica, Arial, sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+
+  &.top {
+    top: 5vh;
+    bottom: auto;
+  }
+}
+
+.icon {
+  margin-right: 0.2em;
+  font-size: 2em;
+  vertical-align: middle;
+}
+
+.current {
+  margin-right: 0.4em;
+  font-size: 1.5em;
+  vertical-align: middle;
+}
+
+.range {
+  vertical-align: middle;
+}
+
+.credit {
+  display: block;
+  margin-top: 0.4em;
+  color: inherit;
+  font-size: 0.35em;
+  opacity: 0.6;
+  text-decoration: none;
+}

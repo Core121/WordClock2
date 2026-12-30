@@ -1,0 +1,17 @@
+@if (weather(); as weather) {
+  <div
+    class="weather"
+    [class.top]="settingsService.weatherPosition() === 'top'"
+    [style.color]="settingsService.fontColor()"
+    [style.text-align]="settingsService.textAlignment()"
+    [style.font-size.px]="settingsService.fontSize() * 0.35">
+    @if (settingsService.weatherDisplay() === 'icon') {
+      <span class="icon" aria-hidden="true">{{ weather.icon }}</span>
+      <span class="current">{{ weather.current }}°</span>
+      <span class="range">{{ weather.condition }} · H {{ weather.high }}° L {{ weather.low }}°</span>
+    } @else {
+      <span>It's {{ weather.current }}° now. {{ weather.condition }} today, with a high of {{ weather.high }}° and a low of {{ weather.low }}°.</span>
+    }
+    <a class="credit" href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+  </div>
+}
