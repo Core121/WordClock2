@@ -1,0 +1,11 @@
+// The clock sits 10vw from the top, or higher when it would otherwise run into the weather
+.layout {
+  display: grid;
+  grid-template-rows: minmax(min-content, 10vw) auto minmax(min-content, 1fr);
+  grid-template-columns: 100%;
+  height: 100vh;
+}
+
+app-fuzzy-time {
+  grid-row: 2;
+}

@@ -1,0 +1,45 @@
+:host {
+  grid-row: 3;
+  align-self: end;
+  font-family: 'Product Sans', Helvetica, Arial, sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+
+  &.top {
+    grid-row: 1;
+    align-self: start;
+  }
+}
+
+.weather {
+  padding: 3vh 10%;
+}
+
+.icon {
+  width: 3em;
+  height: 3em;
+  margin: -0.5em 0.2em -0.5em -0.3em;
+  vertical-align: middle;
+}
+
+.current {
+  margin-right: 0.4em;
+  font-size: 1.5em;
+  vertical-align: middle;
+}
+
+.range {
+  vertical-align: middle;
+}
+
+.credit {
+  margin-top: 0.4em;
+  font-size: 0.35em;
+  opacity: 0.6;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

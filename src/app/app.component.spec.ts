@@ -12,12 +12,14 @@ describe('AppComponent', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     TestBed.createComponent(AppComponent);
     settings = TestBed.inject(SettingsService);
     TestBed.tick();
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
     document.body.removeAttribute('style');
   });
@@ -42,6 +44,43 @@ describe('AppComponent', () => {
     expect(settings.textAlignment()).toBe('center');
     expect(settings.timePeriodEnabled()).toBe(true);
     expect(settings.weekDayEnabled()).toBe(true);
+  });
+
+  it('applies weather properties', () => {
+    applyProperties({
+      weather: { value: 'icon' },
+      weatherposition: { value: 'top' },
+      weatherlocation: { value: 'Denver' },
+      temperatureunit: { value: 'celsius' },
+    });
+
+    expect(settings.weatherDisplay()).toBe('icon');
+    expect(settings.weatherPosition()).toBe('top');
+    expect(settings.weatherLocation()).toBe('Denver');
+    expect(settings.temperatureUnit()).toBe('celsius');
+  });
+
+  it('uses the defaults for unknown weather values', () => {
+    applyProperties({ weather: { value: 'icon' }, weatherposition: { value: 'top' }, temperatureunit: { value: 'celsius' } });
+    applyProperties({ weather: { value: 'hologram' }, weatherposition: { value: 'left' }, temperatureunit: { value: 'kelvin' } });
+
+    expect(settings.weatherDisplay()).toBe('off');
+    expect(settings.weatherPosition()).toBe('bottom');
+    expect(settings.temperatureUnit()).toBe('fahrenheit');
+  });
+
+  it('reads weather settings from the page address', () => {
+    history.replaceState(null, '', '?weather=text&weatherlocation=Denver,+CO&weatherposition=top&temperatureunit=celsius');
+    try {
+      TestBed.createComponent(AppComponent);
+    } finally {
+      history.replaceState(null, '', location.pathname);
+    }
+
+    expect(settings.weatherDisplay()).toBe('text');
+    expect(settings.weatherLocation()).toBe('Denver, CO');
+    expect(settings.weatherPosition()).toBe('top');
+    expect(settings.temperatureUnit()).toBe('celsius');
   });
 
   it('changes only the properties it receives', () => {
