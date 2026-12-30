@@ -1,0 +1,30 @@
+:host {
+  // Fits the whole grid on the screen, with room for the weather
+  --cell: min(var(--size), 6.4vh, 7vw);
+
+  display: flex;
+  margin: 0 10%;
+  font-family: 'Product Sans', Helvetica, Arial, sans-serif;
+  font-size: calc(var(--cell) * 0.75);
+  font-weight: 600;
+  line-height: var(--cell);
+
+  &.has-message {
+    --cell: min(var(--size), 5.8vh, 7vw);
+  }
+}
+
+.row {
+  display: flex;
+}
+
+span {
+  width: var(--cell);
+  text-align: center;
+  opacity: 0.18;
+  transition: opacity 1000ms ease-in-out;
+
+  &.lit {
+    opacity: 1;
+  }
+}

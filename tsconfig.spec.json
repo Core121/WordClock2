@@ -3,6 +3,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/spec",
+    "resolveJsonModule": true,
     "typeRoots": ["./node_modules/@types", "./node_modules"],
     "types": ["vitest/globals"]
   },

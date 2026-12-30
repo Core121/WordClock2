@@ -1,0 +1,9 @@
+<div class="grid" role="img" [attr.aria-label]="label()">
+  @for (row of rows(); track $index) {
+    <div class="row">
+      @for (letter of row; track $index) {
+        <span [class.lit]="letter.isLit">{{ letter.text }}</span>
+      }
+    </div>
+  }
+</div>

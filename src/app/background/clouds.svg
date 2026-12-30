@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="320" viewBox="0 0 1600 320">
+  <defs>
+    <radialGradient id="cloud">
+      <stop offset="0" stop-color="#e6edf7" stop-opacity="0.3" />
+      <stop offset="0.5" stop-color="#e6edf7" stop-opacity="0.14" />
+      <stop offset="1" stop-color="#e6edf7" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <g fill="url(#cloud)">
+    <ellipse cx="260" cy="150" rx="250" ry="80" />
+    <ellipse cx="420" cy="190" rx="300" ry="90" />
+    <ellipse cx="760" cy="110" rx="240" ry="70" />
+    <ellipse cx="1060" cy="200" rx="320" ry="95" />
+    <ellipse cx="1290" cy="150" rx="230" ry="75" />
+  </g>
+</svg>

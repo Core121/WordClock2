@@ -1,4 +1,15 @@
+<app-background />
 <div class="layout">
-  <app-fuzzy-time />
+  <main>
+    @if (settingsService.clockStyle() === 'grid') {
+      <app-letter-grid />
+    } @else {
+      <app-fuzzy-time />
+    }
+    <app-occasion />
+  </main>
   <app-weather />
 </div>
+@if (!isWallpaper()) {
+  <app-settings-panel />
+}

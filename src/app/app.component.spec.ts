@@ -1,9 +1,12 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { SettingsService } from './services/settings.service';
 
 describe('AppComponent', () => {
   let settings: SettingsService;
+
+  let fixture: ComponentFixture<AppComponent>;
+  const page = () => fixture.nativeElement as HTMLElement;
 
   const applyProperties = (properties: Record<string, { value: unknown }>) => {
     globalThis.wallpaperPropertyListener.applyUserProperties(properties);
@@ -13,7 +16,8 @@ describe('AppComponent', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
-    TestBed.createComponent(AppComponent);
+    localStorage.clear();
+    fixture = TestBed.createComponent(AppComponent);
     settings = TestBed.inject(SettingsService);
     TestBed.tick();
   });
@@ -38,7 +42,7 @@ describe('AppComponent', () => {
       weekday: { value: true },
     });
 
-    expect(settings.fontColor()).toBe('rgb(255,128,0)');
+    expect(settings.fontColor()).toBe('#ff8000');
     expect(document.body.style.backgroundColor).toBe('rgb(0, 0, 51)');
     expect(settings.fontSize()).toBe(60);
     expect(settings.textAlignment()).toBe('center');
@@ -83,12 +87,46 @@ describe('AppComponent', () => {
     expect(settings.temperatureUnit()).toBe('celsius');
   });
 
+  it('switches to the letter grid', () => {
+    applyProperties({ clockstyle: { value: 'grid' } });
+    fixture.detectChanges();
+
+    expect(page().querySelector('app-letter-grid .lit')).not.toBeNull();
+    expect(page().querySelector('app-fuzzy-time')).toBeNull();
+  });
+
+  it('shows the birthday message in the chosen language', () => {
+    vi.setSystemTime(new Date(2026, 4, 14, 9));
+    vi.advanceTimersByTime(1000);
+    applyProperties({ birthday: { value: '5-14' }, language: { value: 'es' } });
+    fixture.detectChanges();
+
+    expect(page().querySelector('app-occasion')?.textContent).toBe('¡Feliz cumpleaños!');
+    expect(document.documentElement.lang).toBe('es');
+  });
+
+  it('hides its own settings panel in Wallpaper Engine', () => {
+    fixture.detectChanges();
+    expect(page().querySelector('app-settings-panel')).not.toBeNull();
+
+    applyProperties({});
+    fixture.detectChanges();
+    expect(page().querySelector('app-settings-panel')).toBeNull();
+  });
+
+  it('ignores values it cannot read', () => {
+    applyProperties({ fontsize: { value: 'huge' }, fontcolor: { value: 'red;' }, unknown: { value: 1 } });
+
+    expect(settings.fontSize()).toBe(96);
+    expect(settings.fontColor()).toBe('#ffffff');
+  });
+
   it('changes only the properties it receives', () => {
     applyProperties({ fontsize: { value: 60 }, weekday: { value: true } });
     applyProperties({ weekday: { value: false } });
 
     expect(settings.weekDayEnabled()).toBe(false);
     expect(settings.fontSize()).toBe(60);
-    expect(settings.fontColor()).toBe('#fff');
+    expect(settings.fontColor()).toBe('#ffffff');
   });
 });

@@ -1,0 +1,7 @@
+@if (gradient(); as gradient) {
+  <div class="sky" aria-hidden="true" [style.background-image]="gradient">
+    @for (effect of effects(); track effect) {
+      <div [class]="'effect ' + effect"></div>
+    }
+  </div>
+}
