@@ -3,7 +3,7 @@
     class="clock-text"
     [style.color]="settingsService.fontColor()"
     [style.text-align]="settingsService.textAlignment()"
-    [style.font-size.px]="settingsService.fontSize()"
+    [style.font-size]="occasionService.textSize()"
     animate.enter="fade-in-enter"
     animate.leave="fade-in-leave">
     @for (line of phrase.lines; track $index) {

@@ -9,25 +9,30 @@ export class SavedSettingsService {
   private readonly document = inject(DOCUMENT);
   private readonly settingsService = inject(SettingsService);
 
+  /** Whether the settings came from the page address. The visitor's own saved ones are then left alone. */
+  #isShared = false;
+
   /** Uses the settings in the page address, such as ?weather=icon&weatherlocation=Denver, or else the saved ones. */
   load(): void {
     const query = new URLSearchParams(this.document.location.search);
-    const isShared = this.settingsService.properties.some(({ key }) => query.has(key));
-    this.settingsService.apply(isShared ? Object.fromEntries(query) : this.read());
+    const saved = this.read();
+    this.#isShared = this.settingsService.properties.some(({ key }) => query.has(key));
+    this.settingsService.apply(this.#isShared ? { ...this.pickPrivate(saved), ...Object.fromEntries(query) } : saved);
   }
 
-  save(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settingsService.changes()));
-    } catch {
-      return; // Storage is full or blocked, so the settings last until the page closes
+  /** Keeps a change to one setting, or to all of them. */
+  save(key?: string): void {
+    const changes = this.settingsService.changes();
+    if (!this.#isShared) {
+      this.write(changes);
+      return;
     }
 
-    // The saved settings now apply, so the ones in the address no longer do
-    const { pathname, search } = this.document.location;
-    if (search) {
-      this.document.defaultView?.history.replaceState(null, '', pathname);
+    // Links can't carry private settings, so those are always saved
+    if (key && this.isPrivate(key)) {
+      this.write({ ...this.read(), [key]: changes[key] });
     }
+    this.document.defaultView?.history.replaceState(null, '', this.shareLink());
   }
 
   /** A link that opens the clock with these settings, leaving out private ones. */
@@ -35,12 +40,27 @@ export class SavedSettingsService {
     const link = new URL(this.document.location.pathname, this.document.location.origin);
     const changes = this.settingsService.changes();
     for (const property of this.settingsService.properties) {
-      const isPrivate = property.type === 'textinput' && property.isPrivate;
-      if (property.key in changes && !isPrivate) {
+      if (property.key in changes && !this.isPrivate(property.key)) {
         link.searchParams.set(property.key, String(changes[property.key]).replace('#', ''));
       }
     }
     return link.href;
+  }
+
+  private isPrivate(key: string): boolean {
+    return this.settingsService.properties.some(property => property.key === key && property.type === 'textinput' && property.isPrivate);
+  }
+
+  private pickPrivate(values: Record<string, unknown>): Record<string, unknown> {
+    return Object.fromEntries(Object.entries(values).filter(([key]) => this.isPrivate(key)));
+  }
+
+  private write(values: Record<string, unknown>): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
+    } catch {
+      // Storage is full or blocked, so the settings last until the page closes
+    }
   }
 
   private read(): Record<string, unknown> {

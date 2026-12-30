@@ -21,8 +21,8 @@ describe('WeatherComponent', () => {
       return Response.json(place ? { results: [place] } : {});
     }
     return Response.json({
-      current: { temperature_2m: temperature, weather_code: 3, is_day: 1 },
-      daily: { weather_code: [61], temperature_2m_max: [52.4], temperature_2m_min: [40.6], sunrise: [1798640400], sunset: [1798674300] },
+      current: { temperature_2m: temperature, weather_code: 3 },
+      daily: { weather_code: [61], temperature_2m_max: [52.4], temperature_2m_min: [40.6] },
     });
   });
 

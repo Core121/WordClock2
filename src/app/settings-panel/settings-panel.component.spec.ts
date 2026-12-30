@@ -74,6 +74,21 @@ describe('SettingsPanelComponent', () => {
     expect(settings.fontSize()).toBe(96);
   });
 
+  it('leaves saved settings alone when changing a shared clock', () => {
+    enter('Language', 'de');
+    enter('Birthday', '5-14');
+    history.replaceState(null, '', '?background=sky');
+    settings.reset();
+    TestBed.inject(SavedSettingsService).load();
+    fixture.detectChanges();
+    expect(settings.birthday()).toBe('5-14');
+
+    enter('Text size', '60', 'input');
+    enter('Birthday', '6-15');
+    expect(JSON.parse(localStorage.getItem('wordclock2.settings')!)).toEqual({ language: 'de', birthday: '6-15' });
+    expect(location.search).toBe('?fontsize=60&background=sky');
+  });
+
   it('ignores damaged saved settings', () => {
     localStorage.setItem('wordclock2.settings', '{oops');
     expect(() => TestBed.inject(SavedSettingsService).load()).not.toThrow();

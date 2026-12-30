@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { GridWords, LetterGrid } from '../languages/language';
 import { ClockService } from '../services/clock.service';
+import { OccasionService } from '../services/occasion.service';
 import { SettingsService } from '../services/settings.service';
 
 interface Letter {
@@ -31,12 +32,14 @@ export function lightGrid({ rows, secondStart }: LetterGrid, { first, second }: 
   styleUrls: ['./letter-grid.component.scss'],
   host: {
     '[style.color]': 'settingsService.fontColor()',
+    '[class.has-message]': '!!occasionService.message()',
     '[style.--size.px]': 'settingsService.fontSize()',
     '[style.justify-content]': 'settingsService.textAlignment()',
   },
 })
 export class LetterGridComponent {
   protected readonly settingsService = inject(SettingsService);
+  protected readonly occasionService = inject(OccasionService);
   private readonly now = inject(ClockService).now;
 
   protected readonly rows = computed(() => {

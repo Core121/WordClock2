@@ -50,7 +50,7 @@ export class SettingsPanelComponent {
 
   protected change(key: string, value: string | boolean): void {
     this.settingsService.apply({ [key]: value });
-    this.savedSettingsService.save();
+    this.savedSettingsService.save(key);
     this.copyStatus.set('');
   }
 

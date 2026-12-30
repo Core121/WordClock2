@@ -18,8 +18,8 @@ interface GeocodingResponse {
 }
 
 interface ForecastResponse {
-  current: { temperature_2m: number; weather_code: number; is_day: number };
-  daily: { weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; sunrise: number[]; sunset: number[] };
+  current: { temperature_2m: number; weather_code: number };
+  daily: { weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[] };
 }
 
 @Service()
@@ -30,14 +30,14 @@ export class WeatherService {
 
   private readonly location = computed(() => (this.isNeeded() ? this.settingsService.weatherLocation().trim() || undefined : undefined));
 
-  private readonly place = resource({
+  private readonly placeResource = resource({
     params: () => this.location(),
     loader: ({ params, abortSignal }) => this.findPlace(params, abortSignal),
   });
 
   private readonly forecast = resource({
     params: () => {
-      const place = this.place.hasValue() ? this.place.value() : undefined;
+      const place = this.place();
       return place && { place, unit: this.settingsService.temperatureUnit() };
     },
     loader: ({ params, abortSignal }) => this.getForecast(params.place, params.unit, abortSignal),
@@ -46,21 +46,26 @@ export class WeatherService {
   /** Today's weather, or undefined while it is off, loading or unavailable. */
   readonly weather = computed(() => (this.forecast.hasValue() ? this.forecast.value() : undefined));
 
-  /** The place the weather is for, such as "Denver, Colorado". */
+  /** The place that matches the location, once it is found. */
+  readonly place = computed(() => (this.placeResource.hasValue() ? this.placeResource.value() : undefined));
+
+  /** The place's name, such as "Denver, Colorado". */
   readonly placeName = computed(() => {
-    const place = this.place.hasValue() ? this.place.value() : undefined;
+    const place = this.place();
     return place && [place.name, place.admin1].filter(Boolean).join(', ');
   });
 
   /** The location entered, if no place matches it. */
-  readonly unknownLocation = computed(() => (this.place.status() === 'resolved' && !this.place.value() ? this.location() : undefined));
+  readonly unknownLocation = computed(() =>
+    this.placeResource.status() === 'resolved' && !this.placeResource.value() ? this.location() : undefined
+  );
 
   #forecastTime = new Date();
 
   constructor() {
     const timer = setInterval(() => {
-      if (this.place.status() === 'error') {
-        this.place.reload();
+      if (this.placeResource.status() === 'error') {
+        this.placeResource.reload();
       } else if (this.forecast.status() === 'error' || this.isForecastOld()) {
         this.forecast.reload();
       }
@@ -86,10 +91,9 @@ export class WeatherService {
     const query = new URLSearchParams({
       latitude: `${latitude}`,
       longitude: `${longitude}`,
-      current: 'temperature_2m,weather_code,is_day',
-      daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset',
+      current: 'temperature_2m,weather_code',
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min',
       temperature_unit: unit,
-      timeformat: 'unixtime',
       timezone: 'auto',
       forecast_days: '1',
     });
@@ -101,9 +105,6 @@ export class WeatherService {
       low: Math.round(daily.temperature_2m_min[0]),
       ...describeWeatherCode(daily.weather_code[0]),
       conditionNow: describeWeatherCode(current.weather_code).condition,
-      isDay: current.is_day === 1,
-      sunrise: daily.sunrise[0] * 1000,
-      sunset: daily.sunset[0] * 1000,
     };
   }
 

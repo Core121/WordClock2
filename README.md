@@ -42,7 +42,7 @@ To share it on the Steam Workshop, open it in the editor and choose **Workshop >
 
 ## Use it in a browser
 
-Move the mouse and select the settings button at the top right. Your settings are saved in that browser. **Copy link** makes a link that opens the clock with your settings, leaving out the birthday.
+Move the mouse and select the settings button at the top right. Your settings are saved in that browser, unless you opened the clock from a link with settings in it. Changes then go in the page address instead. **Copy link** makes a link that opens the clock with your settings, leaving out the birthday.
 
 The [demo](https://core121.github.io/WordClock2/) can be installed as an app from the browser's menu. The clock then works offline.
 
@@ -74,7 +74,7 @@ In the page address, write colors as hex without the `#`, such as `fontcolor=ff8
 
 ![The clock with today's weather below it](docs/weather.jpg)
 
-The weather and the live weather background need a location. The sky background uses it for sunrise and sunset, or 6 AM and 7 PM without one.
+The weather and the live weather background need a location. The sky background uses it to follow the sun there. Without one, the sun is up from about 6 AM to 6 PM.
 
 The matched place is named under the weather. If it's the wrong one, add the state or country. If nothing matches, a message says so; try just the city.
 

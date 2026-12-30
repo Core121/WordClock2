@@ -37,13 +37,16 @@ function periodOf(hour: number): string {
 export const french: Language = {
   describeTime: time => {
     const { hour, minutes, offset } = toSpokenTime(time);
+    const isOne = hour % 12 === 1;
     const openings = {
       [-1]: ['presque', 'bientôt', 'pratiquement'],
       0: ['exactement', 'précisément', ''],
-      1: ['un peu plus de'],
+      1: [isOne ? 'un peu plus' : 'un peu plus de'],
     };
+    const opening = `Il est ${pick(openings[offset])}`.trim();
+    const hourText = isOne && offset === 1 ? "d'une heure" : hourWords(hour);
     return {
-      lines: [`Il est ${pick(openings[offset])}`.trim(), hourWords(hour), minuteWords(hour, minutes)].filter(Boolean),
+      lines: [opening, hourText, minuteWords(hour, minutes)].filter(Boolean),
       period: periodOf(hour),
       weekday: `ce ${weekdayName(time, 'fr')}`,
     };

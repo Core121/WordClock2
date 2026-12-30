@@ -24,7 +24,7 @@ function hourWords(hour: number, minutes: number): string {
 }
 
 function periodOf(hour: number): string {
-  if (hour < 5 || hour >= 22) {
+  if (hour < 5 || hour >= 23) {
     return 'nachts';
   } else if (hour < 10) {
     return 'morgens';
@@ -86,7 +86,7 @@ export const german: Language = {
     stormy: 'Gewitter',
     mixed: 'wechselhaft',
   },
-  describeWeather: ({ current, high, low }, condition) => `Jetzt ${current}°. Heute ${condition}, höchstens ${high}° und mindestens ${low}°.`,
+  describeWeather: ({ current, high, low }, condition) => `Jetzt ${current}°. Heute ${condition}, Höchstwert ${high}°, Tiefstwert ${low}°.`,
   highLow: ['Max', 'Min'],
   unknownLocation: location => `„${location}“ wurde nicht gefunden. Versuch es nur mit der Stadt.`,
   occasions: {

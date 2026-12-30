@@ -8,10 +8,6 @@ export interface Weather {
   condition: Condition;
   /** What it is like right now. */
   conditionNow: Condition;
-  isDay: boolean;
-  /** Times in milliseconds. Equal on days when the sun doesn't rise or doesn't set. */
-  sunrise: number;
-  sunset: number;
   /** File name of an icon in assets/weather, without its extension. */
   icon: string;
 }

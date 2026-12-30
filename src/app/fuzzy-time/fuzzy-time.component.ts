@@ -1,4 +1,5 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { OccasionService } from '../services/occasion.service';
 import { SettingsService } from '../services/settings.service';
 
 @Component({
@@ -8,6 +9,7 @@ import { SettingsService } from '../services/settings.service';
 })
 export class FuzzyTimeComponent {
   protected readonly settingsService = inject(SettingsService);
+  protected readonly occasionService = inject(OccasionService);
 
   private readonly time = signal<Date | null>(new Date());
   protected readonly phrase = computed(() => {

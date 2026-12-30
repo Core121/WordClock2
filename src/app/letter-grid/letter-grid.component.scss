@@ -8,6 +8,10 @@
   font-size: calc(var(--cell) * 0.75);
   font-weight: 600;
   line-height: var(--cell);
+
+  &.has-message {
+    --cell: min(var(--size), 5.8vh, 7vw);
+  }
 }
 
 .row {

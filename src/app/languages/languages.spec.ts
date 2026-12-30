@@ -33,10 +33,13 @@ describe('languages', () => {
     ['de', 14, 25, 'Es ist genau fünf vor halb drei nachmittags'],
     ['de', 14, 30, 'Es ist genau halb drei nachmittags'],
     ['de', 14, 35, 'Es ist genau fünf nach halb drei nachmittags'],
+    ['de', 22, 0, 'Es ist genau zehn Uhr abends'],
     ['de', 12, 30, 'Es ist genau halb eins mittags'],
     ['fr', 0, 0, 'Il est exactement minuit'],
     ['fr', 12, 30, 'Il est exactement midi et demi'],
     ['fr', 13, 0, "Il est exactement une heure de l'après-midi"],
+    ['fr', 13, 1, "Il est un peu plus d'une heure de l'après-midi"],
+    ['fr', 14, 1, "Il est un peu plus de deux heures de l'après-midi"],
     ['fr', 14, 30, "Il est exactement deux heures et demie de l'après-midi"],
     ['fr', 20, 45, 'Il est exactement neuf heures moins le quart du soir'],
   ])('%s says %i:%i as "%s"', (code, hour, minute, expected) => {

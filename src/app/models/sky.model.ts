@@ -1,6 +1,8 @@
 import { Condition } from './weather.model';
 
-const MINUTE = 60_000;
+const DAY_LENGTH = 86_400_000;
+/** Noon on January 1, 2000, in days since 1970. */
+const J2000 = 10_957.5;
 
 type Rgb = [number, number, number];
 /** Colors from the top of the screen to the bottom. */
@@ -40,15 +42,38 @@ const GREYNESS: Partial<Record<Condition, number>> = {
   stormy: 0.85,
 };
 
-export interface Sun {
-  sunrise: number;
-  sunset: number;
+export interface Coordinates {
+  latitude: number;
+  longitude: number;
 }
 
-/** Sunrise and sunset to use when the location is unknown. */
-export function defaultSun(time: Date): Sun {
-  const at = (hour: number) => new Date(time.getFullYear(), time.getMonth(), time.getDate(), hour).getTime();
-  return { sunrise: at(6), sunset: at(19) };
+export interface Sun {
+  /** Degrees above the horizon, or below zero when it is down. */
+  height: number;
+  isRising: boolean;
+}
+
+const sin = (degrees: number) => Math.sin((degrees * Math.PI) / 180);
+const cos = (degrees: number) => Math.cos((degrees * Math.PI) / 180);
+const toDegrees = (radians: number) => (radians * 180) / Math.PI;
+
+/** Finds the sun to within a fraction of a degree, with the U.S. Naval Observatory's approximation. */
+export function sunAt(time: Date, { latitude, longitude }: Coordinates): Sun {
+  const days = time.getTime() / DAY_LENGTH - J2000;
+  const anomaly = 357.529 + 0.98560028 * days;
+  const orbit = 280.459 + 0.98564736 * days + 1.915 * sin(anomaly) + 0.02 * sin(2 * anomaly);
+  const tilt = 23.439;
+  const declination = toDegrees(Math.asin(sin(tilt) * sin(orbit)));
+  const rightAscension = toDegrees(Math.atan2(cos(tilt) * sin(orbit), cos(orbit)));
+  const siderealTime = (18.697374558 + 24.06570982441908 * days) * 15;
+  const hourAngle = siderealTime + longitude - rightAscension;
+  const height = sin(latitude) * sin(declination) + cos(latitude) * cos(declination) * cos(hourAngle);
+  return { height: toDegrees(Math.asin(height)), isRising: sin(hourAngle) < 0 };
+}
+
+/** A place on the equator in the computer's time zone, where the sun is up from about 6 AM to 6 PM. */
+export function placeFromTimeZone(time: Date): Coordinates {
+  return { latitude: 0, longitude: -time.getTimezoneOffset() / 4 };
 }
 
 const blend = (from: Rgb, to: Rgb, amount: number) => from.map((channel, i) => channel + (to[i] - channel) * amount) as Rgb;
@@ -58,27 +83,26 @@ function greyOut(color: Rgb, amount: number): Rgb {
   return blend(color, [grey, grey * 1.05, grey * 1.15], amount);
 }
 
-function skyAt(time: number, { sunrise, sunset }: Sun): Sky {
+function skyFor({ height, isRising }: Sun): Sky {
   const steps: [number, Sky][] = [
-    [sunrise - 60 * MINUTE, NIGHT],
-    [sunrise, DAWN],
-    [sunrise + 75 * MINUTE, DAY],
-    [sunset - 75 * MINUTE, DAY],
-    [sunset, DUSK],
-    [sunset + 60 * MINUTE, NIGHT],
+    [-10, NIGHT],
+    [-1, isRising ? DAWN : DUSK],
+    [12, DAY],
   ];
-  const next = steps.findIndex(([start]) => time < start);
-  if (next <= 0) {
+  const next = steps.findIndex(([start]) => height < start);
+  if (next === 0) {
     return NIGHT;
+  } else if (next === -1) {
+    return DAY;
   }
   const [start, from] = steps[next - 1];
   const [end, to] = steps[next];
-  return from.map((color, i) => blend(color, to[i], (time - start) / (end - start))) as Sky;
+  return from.map((color, i) => blend(color, to[i], (height - start) / (end - start))) as Sky;
 }
 
-/** A CSS gradient of the sky at a time, greyed by the weather if there is any. */
-export function skyGradient(time: number, sun: Sun, condition?: Condition): string {
+/** A CSS gradient of the sky, greyed by the weather if there is any. */
+export function skyGradient(sun: Sun, condition?: Condition): string {
   const greyness = (condition && GREYNESS[condition]) ?? 0;
-  const colors = skyAt(time, sun).map(color => `rgb(${greyOut(color, greyness).map(Math.round).join(', ')})`);
+  const colors = skyFor(sun).map(color => `rgb(${greyOut(color, greyness).map(Math.round).join(', ')})`);
   return `linear-gradient(${colors.join(', ')})`;
 }
