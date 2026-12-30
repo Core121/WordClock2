@@ -35,13 +35,15 @@ In a browser, add the settings to the address:
 | Key | Values | Controls |
 | --- | --- | --- |
 | `weather` | `off` (default), `text` or `icon` | How the weather is shown |
-| `weatherlocation` | City or postal code, such as `Denver, CO` | Where to show the weather for |
+| `weatherlocation` | City, such as `Denver, CO` | Where to show the weather for. The matched place is named below it. |
 | `weatherposition` | `bottom` (default) or `top` | Where it goes on the screen |
 | `temperatureunit` | `fahrenheit` (default) or `celsius` | Temperature unit |
 
-The forecast updates every 30 minutes. If the location isn't found or you're offline, only the clock shows.
+The forecast updates every 30 minutes. If you're offline, only the clock shows.
 
 Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and is free for non-commercial use. When the weather is on, the location you enter is sent to Open-Meteo.
+
+Icons are from [Meteocons](https://meteocons.com/) by Bas Milius, under the [MIT License](src/assets/weather/LICENSE). They stay still if your system is set to reduce motion.
 
 ## Use it as a wallpaper
 

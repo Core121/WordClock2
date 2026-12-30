@@ -7,16 +7,18 @@ const MINUTE = 60_000;
 describe('WeatherComponent', () => {
   let fixture: ComponentFixture<WeatherComponent>;
   let settings: SettingsService;
-  let places: object;
+  let places: Record<string, object>;
   let temperature: number;
   let online: boolean;
 
-  const fetchMock = vi.fn(async (input: string) => {
+  const fetchMock = vi.fn(async (input: string, init: RequestInit) => {
+    init.signal?.throwIfAborted();
     if (!online) {
       throw new TypeError('Failed to fetch');
     }
     if (input.startsWith('https://geocoding-api.open-meteo.com/')) {
-      return Response.json(places);
+      const place = places[new URL(input).searchParams.get('name') ?? ''];
+      return Response.json(place ? { results: [place] } : {});
     }
     return Response.json({
       current: { temperature_2m: temperature },
@@ -45,7 +47,10 @@ describe('WeatherComponent', () => {
     vi.useFakeTimers();
     fetchMock.mockClear();
     vi.stubGlobal('fetch', fetchMock);
-    places = { results: [{ latitude: 39.7, longitude: -105 }] };
+    places = {
+      Denver: { name: 'Denver', admin1: 'Colorado', latitude: 39.7, longitude: -105 },
+      Oslo: { name: 'Oslo', latitude: 59.9, longitude: 10.7 },
+    };
     temperature = 48.2;
     online = true;
     settings = TestBed.inject(SettingsService);
@@ -54,6 +59,7 @@ describe('WeatherComponent', () => {
 
   afterEach(() => {
     fixture.destroy();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.useRealTimers();
   });
@@ -72,15 +78,15 @@ describe('WeatherComponent', () => {
 
   it('shows the weather as text', async () => {
     settings.weatherDisplay.set('text');
-    settings.weatherLocation.set('Denver, CO');
+    settings.weatherLocation.set('Denver');
     await settle();
 
     expect(text()).toContain("It's 48° now. rainy today, with a high of 52° and a low of 41°.");
     expect(weather()?.querySelector('.icon')).toBeNull();
-    expect(lookups()[0].searchParams.get('name')).toBe('Denver, CO');
     expect(forecasts()[0].searchParams.get('latitude')).toBe('39.7');
     expect(forecasts()[0].searchParams.get('longitude')).toBe('-105');
     expect(forecasts()[0].searchParams.get('temperature_unit')).toBe('fahrenheit');
+    expect(forecasts()[0].searchParams.get('timezone')).toBe('auto');
   });
 
   it('switches to an icon without another request', async () => {
@@ -91,7 +97,8 @@ describe('WeatherComponent', () => {
     settings.weatherDisplay.set('icon');
     await settle();
 
-    expect(weather()?.querySelector('.icon')?.textContent).toBe('🌧️');
+    expect(weather()?.querySelector('.icon')?.getAttribute('src')).toBe('assets/weather/rain.svg');
+    expect(weather()?.querySelector('source')?.getAttribute('srcset')).toBe('assets/weather/static/rain.svg');
     expect(weather()?.querySelector('.current')?.textContent).toBe('48°');
     expect(text()).toContain('rainy · H 52° L 41°');
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -109,11 +116,11 @@ describe('WeatherComponent', () => {
     settings.weatherDisplay.set('icon');
     settings.weatherLocation.set('Denver');
     await settle();
-    expect(weather()?.classList).not.toContain('top');
+    expect(fixture.nativeElement.classList).not.toContain('top');
 
     settings.weatherPosition.set('top');
     await settle();
-    expect(weather()?.classList).toContain('top');
+    expect(fixture.nativeElement.classList).toContain('top');
   });
 
   it('gets a new forecast, but not a new location, when the unit changes', async () => {
@@ -143,13 +150,77 @@ describe('WeatherComponent', () => {
     expect(lookups()).toHaveLength(1);
   });
 
-  it('shows nothing for an unknown location', async () => {
-    places = {};
+  it('refreshes soon after the computer wakes from sleep', async () => {
+    settings.weatherDisplay.set('text');
+    settings.weatherLocation.set('Denver');
+    await settle();
+
+    temperature = 30;
+    vi.setSystemTime(Date.now() + 9 * 60 * MINUTE);
+    await settle(MINUTE);
+
+    expect(text()).toContain("It's 30°");
+  });
+
+  it('refreshes when the day changes', async () => {
+    vi.setSystemTime(new Date(2026, 11, 30, 23, 55));
+    settings.weatherDisplay.set('text');
+    settings.weatherLocation.set('Denver');
+    await settle();
+
+    await settle(6 * MINUTE);
+
+    expect(forecasts()).toHaveLength(2);
+  });
+
+  it('gives up on a request that hangs, then tries again', async () => {
+    const timeout = new AbortController();
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(timeout.signal);
+    fetchMock.mockImplementationOnce(
+      (_, init) => new Promise((_resolve, reject) => init.signal?.addEventListener('abort', () => reject(init.signal?.reason)))
+    );
+    settings.weatherDisplay.set('text');
+    settings.weatherLocation.set('Denver');
+    await settle();
+    expect(weather()).toBeNull();
+
+    timeout.abort();
+    await settle(MINUTE);
+    expect(text()).toContain("It's 48°");
+  });
+
+  it('follows a change of location, and stops when turned off', async () => {
+    settings.weatherDisplay.set('text');
+    settings.weatherLocation.set('Denver');
+    await settle();
+    expect(text()).toContain('Denver, Colorado ·');
+
+    settings.weatherLocation.set('Oslo');
+    await settle();
+    expect(text()).toContain('Oslo ·');
+    expect(forecasts()[1].searchParams.get('latitude')).toBe('59.9');
+
+    settings.weatherDisplay.set('off');
+    await settle(31 * MINUTE);
+    expect(weather()).toBeNull();
+    expect(forecasts()).toHaveLength(2);
+  });
+
+  it('falls back to the city when the region is unknown', async () => {
+    settings.weatherDisplay.set('text');
+    settings.weatherLocation.set('Denver, Mars');
+    await settle();
+
+    expect(lookups().map(url => url.searchParams.get('name'))).toEqual(['Denver, Mars', 'Denver']);
+    expect(text()).toContain('Denver, Colorado');
+  });
+
+  it('says when it cannot find the location', async () => {
     settings.weatherDisplay.set('text');
     settings.weatherLocation.set('Nowhere');
     await settle();
 
-    expect(weather()).toBeNull();
+    expect(text()).toBe("Can't find “Nowhere”. Try just the city.");
     expect(forecasts()).toHaveLength(0);
   });
 

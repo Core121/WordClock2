@@ -1,22 +1,22 @@
-.weather {
-  position: fixed;
-  right: calc(10% + 6px);
-  bottom: 5vh;
-  left: calc(10% + 6px);
+:host {
+  grid-row: 3;
+  align-self: end;
+  padding: 3vh 10%;
   font-family: 'Product Sans', Helvetica, Arial, sans-serif;
   font-weight: 600;
   line-height: 1.2;
   text-transform: uppercase;
 
   &.top {
-    top: 5vh;
-    bottom: auto;
+    grid-row: 1;
+    align-self: start;
   }
 }
 
 .icon {
-  margin-right: 0.2em;
-  font-size: 2em;
+  width: 3em;
+  height: 3em;
+  margin: -0.5em 0.2em -0.5em -0.3em;
   vertical-align: middle;
 }
 
@@ -31,10 +31,12 @@
 }
 
 .credit {
-  display: block;
   margin-top: 0.4em;
-  color: inherit;
   font-size: 0.35em;
   opacity: 0.6;
-  text-decoration: none;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }

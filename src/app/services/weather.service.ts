@@ -3,16 +3,18 @@ import { describeWeatherCode, Weather } from '../models/weather.model';
 import { SettingsService, TemperatureUnit } from './settings.service';
 
 const MINUTE = 60_000;
-const REFRESH_MINUTES = 30;
+const REFRESH_INTERVAL = 30 * MINUTE;
 const REQUEST_TIMEOUT = 15_000;
 
-interface Coordinates {
+interface Place {
+  name: string;
+  admin1?: string;
   latitude: number;
   longitude: number;
 }
 
 interface GeocodingResponse {
-  results?: Coordinates[];
+  results?: Place[];
 }
 
 interface ForecastResponse {
@@ -28,42 +30,63 @@ export class WeatherService {
     this.settingsService.weatherDisplay() === 'off' ? undefined : this.settingsService.weatherLocation().trim() || undefined
   );
 
-  private readonly coordinates = resource({
+  private readonly place = resource({
     params: () => this.location(),
-    loader: ({ params, abortSignal }) => this.findCoordinates(params, abortSignal),
+    loader: ({ params, abortSignal }) => this.findPlace(params, abortSignal),
   });
 
   private readonly forecast = resource({
     params: () => {
-      const coordinates = this.coordinates.hasValue() ? this.coordinates.value() : undefined;
-      return coordinates && { coordinates, unit: this.settingsService.temperatureUnit() };
+      const place = this.place.hasValue() ? this.place.value() : undefined;
+      return place && { place, unit: this.settingsService.temperatureUnit() };
     },
-    loader: ({ params, abortSignal }) => this.getForecast(params.coordinates, params.unit, abortSignal),
+    loader: ({ params, abortSignal }) => this.getForecast(params.place, params.unit, abortSignal),
   });
 
   /** Today's weather, or undefined while it is off, loading or unavailable. */
   readonly weather = computed(() => (this.forecast.hasValue() ? this.forecast.value() : undefined));
 
+  /** The place the weather is for, such as "Denver, Colorado". */
+  readonly placeName = computed(() => {
+    const place = this.place.hasValue() ? this.place.value() : undefined;
+    return place && [place.name, place.admin1].filter(Boolean).join(', ');
+  });
+
+  /** The location entered, if no place matches it. */
+  readonly unknownLocation = computed(() => (this.place.status() === 'resolved' && !this.place.value() ? this.location() : undefined));
+
+  #forecastTime = new Date();
+
   constructor() {
-    let minutes = 0;
     const timer = setInterval(() => {
-      minutes++;
-      if (this.coordinates.status() === 'error') {
-        this.coordinates.reload();
-      } else if (this.forecast.status() === 'error' || minutes % REFRESH_MINUTES === 0) {
+      if (this.place.status() === 'error') {
+        this.place.reload();
+      } else if (this.forecast.status() === 'error' || this.isForecastOld()) {
         this.forecast.reload();
       }
     }, MINUTE);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
-  private async findCoordinates(name: string, abortSignal: AbortSignal): Promise<Coordinates | undefined> {
+  /** Compares clock times, since timers stop while the computer sleeps. */
+  private isForecastOld(): boolean {
+    const now = new Date();
+    return now.getTime() - this.#forecastTime.getTime() >= REFRESH_INTERVAL || now.toDateString() !== this.#forecastTime.toDateString();
+  }
+
+  /** Falls back to the city alone, since the search doesn't know every region, such as "Washington, DC". */
+  private async findPlace(location: string, abortSignal: AbortSignal): Promise<Place | undefined> {
+    const city = location.split(',')[0].trim();
+    return (await this.searchPlaces(location, abortSignal)) ?? (city && city !== location ? this.searchPlaces(city, abortSignal) : undefined);
+  }
+
+  private async searchPlaces(name: string, abortSignal: AbortSignal): Promise<Place | undefined> {
     const query = new URLSearchParams({ name, count: '1' });
     const { results } = await this.getJson<GeocodingResponse>(`https://geocoding-api.open-meteo.com/v1/search?${query}`, abortSignal);
     return results?.[0];
   }
 
-  private async getForecast({ latitude, longitude }: Coordinates, unit: TemperatureUnit, abortSignal: AbortSignal): Promise<Weather> {
+  private async getForecast({ latitude, longitude }: Place, unit: TemperatureUnit, abortSignal: AbortSignal): Promise<Weather> {
     const query = new URLSearchParams({
       latitude: `${latitude}`,
       longitude: `${longitude}`,
@@ -74,6 +97,7 @@ export class WeatherService {
       forecast_days: '1',
     });
     const { current, daily } = await this.getJson<ForecastResponse>(`https://api.open-meteo.com/v1/forecast?${query}`, abortSignal);
+    this.#forecastTime = new Date();
     return {
       current: Math.round(current.temperature_2m),
       high: Math.round(daily.temperature_2m_max[0]),

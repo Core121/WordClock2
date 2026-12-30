@@ -1,17 +1,20 @@
-@if (weather(); as weather) {
-  <div
-    class="weather"
-    [class.top]="settingsService.weatherPosition() === 'top'"
-    [style.color]="settingsService.fontColor()"
-    [style.text-align]="settingsService.textAlignment()"
-    [style.font-size.px]="settingsService.fontSize() * 0.35">
+@if (weatherService.weather(); as weather) {
+  <div class="weather">
     @if (settingsService.weatherDisplay() === 'icon') {
-      <span class="icon" aria-hidden="true">{{ weather.icon }}</span>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" [srcset]="'assets/weather/static/' + weather.icon + '.svg'" />
+        <img class="icon" alt="" [src]="'assets/weather/' + weather.icon + '.svg'" />
+      </picture>
       <span class="current">{{ weather.current }}°</span>
       <span class="range">{{ weather.condition }} · H {{ weather.high }}° L {{ weather.low }}°</span>
     } @else {
       <span>It's {{ weather.current }}° now. {{ weather.condition }} today, with a high of {{ weather.high }}° and a low of {{ weather.low }}°.</span>
     }
-    <a class="credit" href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+    <div class="credit">
+      {{ weatherService.placeName() }} ·
+      <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+    </div>
   </div>
+} @else if (weatherService.unknownLocation(); as location) {
+  <div class="weather">Can't find “{{ location }}”. Try just the city.</div>
 }

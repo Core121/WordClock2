@@ -70,7 +70,7 @@ describe('AppComponent', () => {
   });
 
   it('reads weather settings from the page address', () => {
-    history.replaceState(null, '', '?weather=text&weatherlocation=Denver,+CO');
+    history.replaceState(null, '', '?weather=text&weatherlocation=Denver,+CO&weatherposition=top&temperatureunit=celsius');
     try {
       TestBed.createComponent(AppComponent);
     } finally {
@@ -79,7 +79,8 @@ describe('AppComponent', () => {
 
     expect(settings.weatherDisplay()).toBe('text');
     expect(settings.weatherLocation()).toBe('Denver, CO');
-    expect(settings.weatherPosition()).toBe('bottom');
+    expect(settings.weatherPosition()).toBe('top');
+    expect(settings.temperatureUnit()).toBe('celsius');
   });
 
   it('changes only the properties it receives', () => {
