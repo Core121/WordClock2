@@ -22,6 +22,9 @@ export class WordTime {
       return 'high noon';
     } else {
       hour = minute > 32 ? hour + 1 : hour;
+      if (hour % 12 === 0 && this.isNearHour()) {
+        return hour === 12 ? 'noon' : 'midnight';
+      }
       hour = hour % 12 || 12;
       switch (hour) {
         case 1:
@@ -52,6 +55,10 @@ export class WordTime {
           return '';
       }
     }
+  }
+
+  private isNearHour(): boolean {
+    return Math.round(this.currentTime.getMinutes() / 5) % 12 === 0;
   }
 
   private getMinutesInWords(): string {
@@ -124,32 +131,33 @@ export class WordTime {
     const roughMinute = this.getRoughMinute();
     switch (roughMinute) {
       case -1: {
-        const earlyTimes = ['almost', 'nearly', 'just about', 'not quite', 'coming up on', 'a hair before'];
+        const earlyTimes = ['almost', 'nearly', 'just about', 'not quite', 'coming up on', ...(this.isNearHour() ? ['a hair before'] : [])];
         return earlyTimes[Math.floor(Math.random() * earlyTimes.length)];
       }
       case 1: {
-        const lateTimes = ['a little after', 'just past', 'a smidge after'];
+        // "Just past ten past" is awkward, so these depend on whether minutes follow
+        const lateTimes = this.isNearHour() ? ['a little after', 'just past', 'a smidge after'] : ['about', 'around', 'roughly', 'pretty much'];
         return lateTimes[Math.floor(Math.random() * lateTimes.length)];
       }
       default: {
         if (Math.random() >= 0.98) {
-          const surprise = ['believe it or not,', 'somehow already', 'officially'];
+          const surprise = ['apparently', 'somehow already', 'officially'];
           return surprise[Math.floor(Math.random() * surprise.length)];
         }
-        const onTimes = ['exactly', 'precisely', 'now', '', 'bang on', 'on the dot of'];
+        const onTimes = ['exactly', 'precisely', 'now', '', 'bang on'];
         return onTimes[Math.floor(Math.random() * onTimes.length)];
       }
     }
   }
 
   private getTimePeriod(): string {
-    if (this.hour === 'midnight' || this.hour === 'high noon') {
+    if (['midnight', 'noon', 'high noon'].includes(this.hour)) {
       return '';
     }
 
-    let currentHour = this.currentTime.getHours();
-    currentHour = this.currentTime.getMinutes() > 32 ? currentHour + 1 : currentHour;
-    if (currentHour >= 5 && currentHour < 12) {
+    const currentHour = this.currentTime.getHours();
+    const isAfterMidnight = currentHour === 0 && this.currentTime.getMinutes() <= 32;
+    if (currentHour < 12 && !isAfterMidnight) {
       return 'in the morning';
     } else if (currentHour >= 12 && currentHour < 17) {
       return 'in the afternoon';

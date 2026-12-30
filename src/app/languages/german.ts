@@ -46,7 +46,7 @@ export const german: Language = {
     const openings = {
       [-1]: ['fast', 'gleich', 'beinahe'],
       0: ['genau', 'exakt', ''],
-      1: ['kurz nach'],
+      1: minutes % 30 === 0 ? ['kurz nach'] : ['etwa', 'ungefähr'],
     };
     return {
       lines: [`Es ist ${pick(openings[offset])}`.trim(), MINUTES[minutes] ?? '', hourWords(hour, minutes)].filter(Boolean),
