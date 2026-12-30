@@ -19,7 +19,7 @@ export class WordTime {
     if (hour === 0 && minute === 0) {
       return 'midnight';
     } else if (hour === 12 && minute === 0) {
-      return 'noon';
+      return 'high noon';
     } else {
       hour = minute > 32 ? hour + 1 : hour;
       hour = hour % 12 || 12;
@@ -124,22 +124,22 @@ export class WordTime {
     const roughMinute = this.getRoughMinute();
     switch (roughMinute) {
       case -1: {
-        const earlyTimes = ['almost', 'nearly', 'just about'];
+        const earlyTimes = ['almost', 'nearly', 'just about', 'not quite', 'coming up on', 'a hair before'];
         return earlyTimes[Math.floor(Math.random() * earlyTimes.length)];
       }
       case 1: {
-        const lateTimes = ['a little after', 'about', 'around', 'roughly'];
+        const lateTimes = ['a little after', 'just past', 'a smidge after'];
         return lateTimes[Math.floor(Math.random() * lateTimes.length)];
       }
       default: {
-        const onTimes = ['exactly', 'precisely', 'now', ''];
+        const onTimes = ['exactly', 'precisely', 'now', '', 'bang on', 'on the dot of'];
         return onTimes[Math.floor(Math.random() * onTimes.length)];
       }
     }
   }
 
   private getTimePeriod(): string {
-    if (this.hour === 'midnight' || this.hour === 'noon') {
+    if (this.hour === 'midnight' || this.hour === 'high noon') {
       return '';
     }
 

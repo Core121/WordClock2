@@ -25,7 +25,7 @@ describe('WordTime', () => {
       [9, 50, 'ten to ten'],
       [9, 55, 'five to ten'],
       [11, 58, 'twelve'],
-      [12, 0, 'noon'],
+      [12, 0, 'high noon'],
       [12, 1, 'twelve'],
       [12, 33, 'twenty-five to one'],
       [13, 0, 'one'],
@@ -52,12 +52,12 @@ describe('WordTime', () => {
 
   describe('preposition', () => {
     it.each([
-      [0, 'exactly', ''],
-      [1, 'a little after', 'roughly'],
-      [2, 'a little after', 'roughly'],
-      [3, 'almost', 'just about'],
-      [4, 'almost', 'just about'],
-      [5, 'exactly', ''],
+      [0, 'exactly', 'on the dot of'],
+      [1, 'a little after', 'a smidge after'],
+      [2, 'a little after', 'a smidge after'],
+      [3, 'almost', 'a hair before'],
+      [4, 'almost', 'a hair before'],
+      [5, 'exactly', 'on the dot of'],
     ])('fits %i minutes past the hour', (minute, first, last) => {
       const random = vi.spyOn(Math, 'random');
 
