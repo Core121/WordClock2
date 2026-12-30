@@ -7,6 +7,9 @@ export class ClockService {
   /** The time, updated when the minute changes. */
   readonly now = this.#now.asReadonly();
 
+  /** Whether Wallpaper Engine has paused the page, which holds back its timers. */
+  readonly isPaused = signal(false);
+
   constructor() {
     const timer = setInterval(() => {
       const now = new Date();

@@ -1,4 +1,5 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { ClockService } from '../services/clock.service';
 import { OccasionService } from '../services/occasion.service';
 import { SettingsService } from '../services/settings.service';
 
@@ -17,6 +18,8 @@ export class FuzzyTimeComponent {
   protected readonly settingsService = inject(SettingsService);
   protected readonly occasionService = inject(OccasionService);
 
+  private readonly isPaused = inject(ClockService).isPaused;
+
   private readonly time = signal<Date | null>(new Date());
 
   /** How many letters are typed so far. */
@@ -24,7 +27,7 @@ export class FuzzyTimeComponent {
 
   /** Each line, split into the letters that show and those still to be typed, which keep their space. */
   protected readonly lines = computed(() => {
-    let typed = this.#typed();
+    let typed = this.isPaused() ? Infinity : this.#typed();
     return this.text().map(line => {
       const shown = line.slice(0, Math.max(typed, 0));
       typed -= line.length;
@@ -32,12 +35,17 @@ export class FuzzyTimeComponent {
     });
   });
 
-  private readonly text = computed(() => {
+  private readonly phrase = computed(() => {
     const time = this.time();
-    if (!time) {
+    return time && this.settingsService.language().describeTime(time);
+  });
+
+  private readonly text = computed(() => {
+    const phrase = this.phrase();
+    if (!phrase) {
       return [];
     }
-    const { lines, period, weekday } = this.settingsService.language().describeTime(time);
+    const { lines, period, weekday } = phrase;
     return [
       ...lines,
       ...(period && this.settingsService.timePeriodEnabled() ? [period] : []),

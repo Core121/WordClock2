@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ClockService } from '../services/clock.service';
 import { SettingsService } from '../services/settings.service';
 import { FuzzyTimeComponent } from './fuzzy-time.component';
 
@@ -59,6 +60,26 @@ describe('FuzzyTimeComponent', () => {
     createAt(9, 0, 59);
     await advance(1_000);
     expect(text()).toBe("It's a little after nine");
+  });
+
+  it('shows the whole time if paused while typing', async () => {
+    TestBed.inject(SettingsService).textChange.set('type');
+    createAt(9, 0, 59);
+    await advance(1_400);
+    const untyped = () => [...clock()!.querySelectorAll('.untyped')].map(({ textContent }) => textContent.trim()).join('');
+    expect(untyped()).not.toBe('');
+
+    TestBed.inject(ClockService).isPaused.set(true);
+    fixture.detectChanges();
+    expect(untyped()).toBe('');
+  });
+
+  it('keeps the wording when the weekday is turned on', () => {
+    createAt(9, 0);
+    vi.mocked(Math.random).mockReturnValue(0.3);
+    TestBed.inject(SettingsService).weekDayEnabled.set(true);
+    fixture.detectChanges();
+    expect(text()).toBe("It's exactly nine on Wednesday");
   });
 
   it('deletes the time, then types the new one', async () => {

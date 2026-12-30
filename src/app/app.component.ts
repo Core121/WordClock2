@@ -1,8 +1,9 @@
-import { Component, DOCUMENT, effect, inject, signal } from '@angular/core';
+import { ApplicationRef, Component, DOCUMENT, effect, inject, signal } from '@angular/core';
 import { BackgroundComponent } from './background/background.component';
 import { FuzzyTimeComponent } from './fuzzy-time/fuzzy-time.component';
 import { LetterGridComponent } from './letter-grid/letter-grid.component';
 import { OccasionComponent } from './occasion/occasion.component';
+import { ClockService } from './services/clock.service';
 import { SavedSettingsService } from './services/saved-settings.service';
 import { SettingsService } from './services/settings.service';
 import { SettingsPanelComponent } from './settings-panel/settings-panel.component';
@@ -21,6 +22,9 @@ export class AppComponent {
   /** Wallpaper Engine has its own settings panel. It adds its functions to the window before the page loads. */
   protected readonly isWallpaper = signal('wallpaperRegisterAudioListener' in globalThis);
 
+  private readonly applicationRef = inject(ApplicationRef);
+  private readonly clockService = inject(ClockService);
+
   constructor() {
     effect(() => {
       this.document.body.style.backgroundColor = this.settingsService.backgroundColor();
@@ -36,6 +40,12 @@ export class AppComponent {
       applyUserProperties: (properties: Record<string, { value?: unknown } | undefined>) => {
         this.isWallpaper.set(true);
         this.settingsService.apply(Object.fromEntries(Object.entries(properties).map(([key, property]) => [key, property?.value])));
+      },
+      setPaused: isPaused => {
+        this.clockService.isPaused.set(isPaused);
+
+        // Updates the page now, as the pause would hold back a later update
+        this.applicationRef.tick();
       },
     };
   }
