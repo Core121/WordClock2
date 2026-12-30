@@ -31,6 +31,8 @@ describe('languages', () => {
     ['de', 13, 0, 'Es ist genau ein Uhr mittags'],
     ['de', 14, 15, 'Es ist genau Viertel nach zwei nachmittags'],
     ['de', 14, 25, 'Es ist genau fünf vor halb drei nachmittags'],
+    ['de', 14, 11, 'Es ist etwa zehn nach zwei nachmittags'],
+    ['de', 14, 31, 'Es ist kurz nach halb drei nachmittags'],
     ['de', 14, 30, 'Es ist genau halb drei nachmittags'],
     ['de', 14, 35, 'Es ist genau fünf nach halb drei nachmittags'],
     ['de', 22, 0, 'Es ist genau zehn Uhr abends'],

@@ -11,7 +11,7 @@ describe('WordTime', () => {
   describe('time in words', () => {
     it.each([
       [0, 0, 'midnight'],
-      [0, 1, 'twelve'],
+      [0, 1, 'midnight'],
       [0, 10, 'ten past twelve'],
       [0, 32, 'half past twelve'],
       [0, 33, 'twenty-five to one'],
@@ -24,14 +24,14 @@ describe('WordTime', () => {
       [9, 45, 'quarter to ten'],
       [9, 50, 'ten to ten'],
       [9, 55, 'five to ten'],
-      [11, 58, 'twelve'],
+      [11, 58, 'noon'],
       [12, 0, 'high noon'],
-      [12, 1, 'twelve'],
+      [12, 1, 'noon'],
       [12, 33, 'twenty-five to one'],
       [13, 0, 'one'],
       [23, 32, 'half past eleven'],
       [23, 33, 'twenty-five to twelve'],
-      [23, 58, 'twelve'],
+      [23, 58, 'midnight'],
     ])('reads %i:%i as "%s"', (hour, minute, expected) => {
       expect(phrase(at(hour, minute))).toBe(expected);
     });
@@ -52,12 +52,16 @@ describe('WordTime', () => {
 
   describe('preposition', () => {
     it.each([
-      [0, 'exactly', 'on the dot of'],
+      [0, 'exactly', 'bang on'],
       [1, 'a little after', 'a smidge after'],
       [2, 'a little after', 'a smidge after'],
-      [3, 'almost', 'a hair before'],
-      [4, 'almost', 'a hair before'],
-      [5, 'exactly', 'on the dot of'],
+      [3, 'almost', 'coming up on'],
+      [4, 'almost', 'coming up on'],
+      [5, 'exactly', 'bang on'],
+      [11, 'about', 'pretty much'],
+      [32, 'about', 'pretty much'],
+      [38, 'almost', 'coming up on'],
+      [58, 'almost', 'a hair before'],
     ])('fits %i minutes past the hour', (minute, first, last) => {
       const random = vi.spyOn(Math, 'random');
 
@@ -72,15 +76,20 @@ describe('WordTime', () => {
   describe('time of day', () => {
     it.each([
       [0, 0, ''],
-      [0, 1, 'at night'],
-      [4, 32, 'at night'],
-      [4, 33, 'in the morning'],
+      [0, 1, ''],
+      [0, 32, 'at night'],
+      [0, 33, 'in the morning'],
       [11, 32, 'in the morning'],
       [12, 0, ''],
-      [12, 1, 'in the afternoon'],
-      [16, 33, 'in the evening'],
-      [20, 33, 'at night'],
-      [23, 59, 'at night'],
+      [12, 1, ''],
+      [12, 3, 'in the afternoon'],
+      [11, 45, 'in the morning'],
+      [16, 59, 'in the afternoon'],
+      [17, 0, 'in the evening'],
+      [20, 59, 'in the evening'],
+      [21, 0, 'at night'],
+      [23, 57, 'at night'],
+      [23, 59, ''],
     ])('at %i:%i is "%s"', (hour, minute, expected) => {
       expect(at(hour, minute).period).toBe(expected);
     });
