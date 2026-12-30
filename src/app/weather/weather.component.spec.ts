@@ -206,13 +206,17 @@ describe('WeatherComponent', () => {
     expect(forecasts()).toHaveLength(2);
   });
 
-  it('falls back to the city when the region is unknown', async () => {
+  it.each([
+    ['London, UK', 'London, GB'],
+    ['Washington, DC', 'Washington, District of Columbia'],
+    ['washington,d.c.', 'washington, District of Columbia'],
+    ['Denver, CO', 'Denver, CO'],
+  ])('searches for "%s" as "%s"', async (location, name) => {
     settings.weatherDisplay.set('text');
-    settings.weatherLocation.set('Denver, Mars');
+    settings.weatherLocation.set(location);
     await settle();
 
-    expect(lookups().map(url => url.searchParams.get('name'))).toEqual(['Denver, Mars', 'Denver']);
-    expect(text()).toContain('Denver, Colorado');
+    expect(lookups().map(url => url.searchParams.get('name'))).toEqual([name]);
   });
 
   it('says when it cannot find the location', async () => {

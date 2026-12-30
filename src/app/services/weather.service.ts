@@ -74,13 +74,9 @@ export class WeatherService {
     return now.getTime() - this.#forecastTime.getTime() >= REFRESH_INTERVAL || now.toDateString() !== this.#forecastTime.toDateString();
   }
 
-  /** Falls back to the city alone, since the search doesn't know every region, such as "Washington, DC". */
+  /** Spells out the common regions that the search doesn't recognize. */
   private async findPlace(location: string, abortSignal: AbortSignal): Promise<Place | undefined> {
-    const city = location.split(',')[0].trim();
-    return (await this.searchPlaces(location, abortSignal)) ?? (city && city !== location ? this.searchPlaces(city, abortSignal) : undefined);
-  }
-
-  private async searchPlaces(name: string, abortSignal: AbortSignal): Promise<Place | undefined> {
+    const name = location.replace(/, *(UK|DC|D\.C\.)$/i, (_, region: string) => (region.toUpperCase() === 'UK' ? ', GB' : ', District of Columbia'));
     const query = new URLSearchParams({ name, count: '1' });
     const { results } = await this.getJson<GeocodingResponse>(`https://geocoding-api.open-meteo.com/v1/search?${query}`, abortSignal);
     return results?.[0];

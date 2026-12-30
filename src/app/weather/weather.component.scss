@@ -1,7 +1,6 @@
 :host {
   grid-row: 3;
   align-self: end;
-  padding: 3vh 10%;
   font-family: 'Product Sans', Helvetica, Arial, sans-serif;
   font-weight: 600;
   line-height: 1.2;
@@ -11,6 +10,10 @@
     grid-row: 1;
     align-self: start;
   }
+}
+
+.weather {
+  padding: 3vh 10%;
 }
 
 .icon {
