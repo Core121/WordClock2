@@ -1,11 +1,9 @@
 @if (wordTime(); as wordTime) {
   <div
     class="clock-text"
-    [ngStyle]="{
-      color: settingsService.fontColor,
-      'text-align': settingsService.textAlignment,
-      'font-size': settingsService.fontSize + 'px',
-    }"
+    [style.color]="settingsService.fontColor()"
+    [style.text-align]="settingsService.textAlignment()"
+    [style.font-size.px]="settingsService.fontSize()"
     animate.enter="fade-in-enter"
     animate.leave="fade-in-leave">
     <span>It's&nbsp;</span>
@@ -24,13 +22,13 @@
         {{ wordTime.hour }}
       </span>
     }
-    @if (wordTime.period && settingsService.timePeriodEnabled) {
+    @if (wordTime.period && settingsService.timePeriodEnabled()) {
       <span>
         <br />
         {{ wordTime.period }}
       </span>
     }
-    @if (wordTime.weekDay && this.settingsService.weekDayEnabled) {
+    @if (wordTime.weekDay && settingsService.weekDayEnabled()) {
       <span>
         <br />
         on {{ wordTime.weekDay }}
