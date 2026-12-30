@@ -2,6 +2,8 @@
 
 A clock that tells the time the way people do: *"It's just about twenty-five past one."*
 
+**[Try the demo](https://core121.github.io/WordClock2/)** or [see it with weather](https://core121.github.io/WordClock2/?weather=icon&weatherlocation=Denver,+CO).
+
 Built with Angular. Runs in a browser, or as a customizable web wallpaper in [Wallpaper Engine](https://www.wallpaperengine.io/).
 
 ![WordClock2 showing the time in words](docs/screenshot.jpg)
@@ -11,7 +13,7 @@ Built with Angular. Runs in a browser, or as a customizable web wallpaper in [Wa
 - Rounds to the nearest five minutes, with wording that hints at how close it is ("exactly", "almost", "a little after")
 - Fades between times
 - Optional time of day ("in the evening") and weekday
-- Optional weather for the day, as text or an icon, at the top or bottom
+- Optional weather for the day, as text or an animated icon, at the top or bottom
 
 ## Run it
 
@@ -28,18 +30,20 @@ Run the tests with `npm test`.
 
 ![The clock with today's weather below it](docs/weather.jpg)
 
-In a browser, add the settings to the address:
+Shows the current temperature, the day's high and low, and the expected conditions. In a browser, add the settings to the address:
 
-<http://localhost:4200/?weather=icon&weatherlocation=Denver,+CO>
+<https://core121.github.io/WordClock2/?weather=icon&weatherlocation=Denver,+CO>
 
 | Key | Values | Controls |
 | --- | --- | --- |
 | `weather` | `off` (default), `text` or `icon` | How the weather is shown |
-| `weatherlocation` | City, such as `Denver, CO` | Where to show the weather for. The matched place is named below it. |
+| `weatherlocation` | City, such as `Denver, CO` or `London, UK` (required) | Where to show the weather for |
 | `weatherposition` | `bottom` (default) or `top` | Where it goes on the screen |
 | `temperatureunit` | `fahrenheit` (default) or `celsius` | Temperature unit |
 
-The forecast updates every 30 minutes. If you're offline, only the clock shows.
+The matched place is named under the weather. If it's the wrong one, add the state or country. If nothing matches, a message says so; try just the city.
+
+The forecast updates every 30 minutes, when the date changes, and within a minute or so of the computer waking. If it can't be loaded, only the clock shows, and it tries again every minute.
 
 Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and is free for non-commercial use. When the weather is on, the location you enter is sent to Open-Meteo.
 
