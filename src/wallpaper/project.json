@@ -83,34 +83,75 @@
           }
         ]
       },
+      "clockposition": {
+        "text": "Clock position",
+        "type": "combo",
+        "value": "top",
+        "options": [
+          {
+            "label": "Top",
+            "value": "top"
+          },
+          {
+            "label": "Middle",
+            "value": "middle"
+          },
+          {
+            "label": "Bottom",
+            "value": "bottom"
+          }
+        ],
+        "order": 5
+      },
+      "textchange": {
+        "text": "Text change",
+        "type": "combo",
+        "value": "fade",
+        "options": [
+          {
+            "label": "Fade",
+            "value": "fade"
+          },
+          {
+            "label": "Type",
+            "value": "type"
+          },
+          {
+            "label": "Instant",
+            "value": "instant"
+          }
+        ],
+        "condition": "clockstyle.value == \"words\"",
+        "order": 6
+      },
       "timeperiod": {
-        "order": 5,
+        "order": 7,
         "text": "Time of day",
         "type": "bool",
         "value": false,
         "condition": "clockstyle.value == \"words\""
       },
       "weekday": {
-        "order": 6,
+        "order": 8,
         "text": "Weekday",
         "type": "bool",
         "value": false,
         "condition": "clockstyle.value == \"words\""
       },
       "specialdays": {
-        "order": 7,
+        "order": 9,
         "text": "Holiday messages",
         "type": "bool",
         "value": false
       },
       "birthday": {
-        "order": 8,
+        "order": 10,
         "text": "Birthday (M-D)",
         "type": "textinput",
         "value": ""
       },
       "background": {
-        "order": 9,
+        "order": 11,
         "text": "Background",
         "type": "combo",
         "value": "color",
@@ -130,14 +171,22 @@
         ]
       },
       "backgroundcolor": {
-        "order": 10,
+        "order": 12,
         "text": "Background color",
         "type": "color",
         "value": "0 0 0",
         "condition": "background.value == \"color\""
       },
+      "backgroundimage": {
+        "text": "Background image",
+        "type": "file",
+        "fileType": "image",
+        "value": "",
+        "condition": "background.value == \"color\"",
+        "order": 13
+      },
       "weather": {
-        "order": 11,
+        "order": 14,
         "text": "Weather",
         "type": "combo",
         "value": "off",
@@ -153,18 +202,22 @@
           {
             "label": "Icon",
             "value": "icon"
+          },
+          {
+            "label": "Friendly advice",
+            "value": "advice"
           }
         ]
       },
       "weatherlocation": {
-        "order": 12,
+        "order": 15,
         "text": "Location",
         "type": "textinput",
         "value": "",
         "condition": "weather.value != \"off\" || background.value != \"color\""
       },
       "weatherposition": {
-        "order": 13,
+        "order": 16,
         "text": "Weather position",
         "type": "combo",
         "value": "bottom",
@@ -181,7 +234,7 @@
         "condition": "weather.value != \"off\" || background.value != \"color\""
       },
       "temperatureunit": {
-        "order": 14,
+        "order": 17,
         "text": "Temperature unit",
         "type": "combo",
         "value": "fahrenheit",
@@ -195,7 +248,7 @@
             "value": "celsius"
           }
         ],
-        "condition": "weather.value != \"off\""
+        "condition": "weather.value == \"text\" || weather.value == \"icon\""
       }
     }
   }

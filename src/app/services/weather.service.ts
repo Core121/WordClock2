@@ -1,5 +1,5 @@
 import { computed, DestroyRef, inject, resource, Service } from '@angular/core';
-import { describeWeatherCode, Weather } from '../models/weather.model';
+import { chooseAdvice, describeWeatherCode, Weather } from '../models/weather.model';
 import { SettingsService, TemperatureUnit } from './settings.service';
 
 const MINUTE = 60_000;
@@ -99,7 +99,9 @@ export class WeatherService {
     });
     const { current, daily } = await this.getJson<ForecastResponse>(`https://api.open-meteo.com/v1/forecast?${query}`, abortSignal);
     this.#forecastTime = new Date();
+    const celsius = unit === 'celsius' ? current.temperature_2m : ((current.temperature_2m - 32) * 5) / 9;
     return {
+      advice: chooseAdvice(describeWeatherCode(daily.weather_code[0]).condition, celsius),
       current: Math.round(current.temperature_2m),
       high: Math.round(daily.temperature_2m_max[0]),
       low: Math.round(daily.temperature_2m_min[0]),

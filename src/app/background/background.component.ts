@@ -45,6 +45,11 @@ export class BackgroundComponent {
     this.settingsService.background() === 'color' ? undefined : skyGradient(this.sun(), this.condition())
   );
 
+  protected readonly image = computed(() => {
+    const path = this.settingsService.backgroundImage();
+    return path && `url("file:///${path.replaceAll('"', '%22')}")`;
+  });
+
   protected readonly effects = computed<Effect[]>(() => {
     if (!this.gradient()) {
       return [];

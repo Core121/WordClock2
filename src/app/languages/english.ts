@@ -42,6 +42,17 @@ export const english: Language = {
     mixed: 'mixed',
   },
   describeWeather: ({ current, high, low }, condition) => `It's ${current}° now. ${condition} today, with a high of ${high}° and a low of ${low}°.`,
+  advice: {
+    icy: "Careful, it's slippery out.",
+    snowy: 'Snow today. Boots on.',
+    stormy: 'Storms today. A good day to stay in.',
+    rainy: 'Take an umbrella.',
+    freezing: "It's freezing. Bundle up.",
+    cold: "It's cold. Bring a sweater.",
+    mild: 'Light jacket weather.',
+    warm: "It's lovely out. No jacket needed.",
+    hot: "It's hot. Drink some water.",
+  },
   highLow: ['H', 'L'],
   unknownLocation: location => `Can't find “${location}”. Try just the city.`,
   occasions: {

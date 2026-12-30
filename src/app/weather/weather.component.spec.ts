@@ -97,6 +97,13 @@ describe('WeatherComponent', () => {
     expect(text()).toBe('Denver, Colorado · Weather data by Open-Meteo.com');
   });
 
+  it('gives advice, whatever the unit', async () => {
+    settings.weatherDisplay.set('advice');
+    settings.weatherLocation.set('Denver');
+    await settle();
+    expect(text()).toContain('Take an umbrella.');
+  });
+
   it('describes the weather in the chosen language', async () => {
     settings.languageCode.set('fr');
     settings.weatherDisplay.set('text');

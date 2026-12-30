@@ -12,6 +12,9 @@
           {{ weather.low }}°
         </span>
       }
+      @case ('advice') {
+        <span>{{ language().advice[weather.advice] }}</span>
+      }
       @case ('text') {
         <span>{{ language().describeWeather(weather, language().conditions[weather.condition]) }}</span>
       }

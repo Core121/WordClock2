@@ -105,6 +105,12 @@ describe('AppComponent', () => {
     expect(document.documentElement.lang).toBe('es');
   });
 
+  it('moves the clock', () => {
+    applyProperties({ clockposition: { value: 'bottom' } });
+    fixture.detectChanges();
+    expect(page().querySelector('.layout')?.classList).toContain('bottom');
+  });
+
   it('hides its own settings panel in Wallpaper Engine', () => {
     fixture.detectChanges();
     expect(page().querySelector('app-settings-panel')).not.toBeNull();

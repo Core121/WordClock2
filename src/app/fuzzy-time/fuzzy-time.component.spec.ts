@@ -54,6 +54,34 @@ describe('FuzzyTimeComponent', () => {
     expect(text()).toBe("It's a little after nine");
   });
 
+  it('changes at once', async () => {
+    TestBed.inject(SettingsService).textChange.set('instant');
+    createAt(9, 0, 59);
+    await advance(1_000);
+    expect(text()).toBe("It's a little after nine");
+  });
+
+  it('deletes the time, then types the new one', async () => {
+    const shown = () =>
+      [...clock()!.children]
+        .map(line => line.querySelector('span:not(.untyped)')?.textContent)
+        .join(' ')
+        .trim();
+    TestBed.inject(SettingsService).textChange.set('type');
+    createAt(9, 0, 59);
+    await advance(1_100);
+    expect("It's exactly nine").toContain(shown());
+    expect(shown()).not.toBe("It's exactly nine");
+
+    await advance(500);
+    await advance(400);
+    expect("It's a little after nine").toContain(shown());
+    expect(shown()).not.toBe("It's a little after nine");
+
+    await advance(3_000);
+    expect(shown()).toBe("It's a little after nine");
+  });
+
   it('shows the time of day and weekday only when enabled', () => {
     const settings = TestBed.inject(SettingsService);
     createAt(9, 0);

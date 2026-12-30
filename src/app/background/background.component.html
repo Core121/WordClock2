@@ -4,4 +4,6 @@
       <div [class]="'effect ' + effect"></div>
     }
   </div>
+} @else if (image(); as image) {
+  <div class="image" [style.background-image]="image"></div>
 }

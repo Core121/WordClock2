@@ -85,6 +85,17 @@ export const french: Language = {
     mixed: 'variable',
   },
   describeWeather: ({ current, high, low }, condition) => `${current}° en ce moment. Aujourd'hui, ${condition}, maximum ${high}° et minimum ${low}°.`,
+  advice: {
+    icy: 'Attention, ça glisse dehors.',
+    snowy: "Il neige aujourd'hui. Mets tes bottes.",
+    stormy: "Orages aujourd'hui. Mieux vaut rester chez soi.",
+    rainy: 'Prends un parapluie.',
+    freezing: 'Il gèle. Couvre-toi bien.',
+    cold: 'Il fait froid. Prends un pull.',
+    mild: 'Un temps à veste légère.',
+    warm: 'Il fait bon dehors. Pas besoin de veste.',
+    hot: "Il fait chaud. Bois de l'eau.",
+  },
   highLow: ['Max', 'Min'],
   unknownLocation: location => `« ${location} » est introuvable. Essayez avec la ville seule.`,
   occasions: {
