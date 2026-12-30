@@ -15,6 +15,18 @@ export interface Weather {
   icon: string;
 }
 
+export interface Place {
+  name: string;
+  admin1?: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface ForecastResponse {
+  current: { temperature_2m: number; weather_code: number };
+  daily: { weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[] };
+}
+
 /** Describes a WMO weather code. */
 export function describeWeatherCode(code: number): Pick<Weather, 'condition' | 'icon'> {
   switch (code) {

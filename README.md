@@ -2,7 +2,7 @@
 
 A clock that tells the time the way people do: *"It's just about twenty-five past one."*
 
-**[Try the demo](https://core121.github.io/WordClock2/)** or [see it with weather](https://core121.github.io/WordClock2/?weather=icon&weatherlocation=Denver,+CO).
+**[Try the demo](https://core121.github.io/WordClock2/)** or [see it with weather](https://core121.github.io/WordClock2/?weather=icon&weatherlocation=Denver,+CO). The demo shows sample weather.
 
 A customizable web wallpaper for [Wallpaper Engine](https://www.wallpaperengine.io/) that also runs in a browser. Built with Angular.
 
@@ -34,20 +34,7 @@ Run the tests with `npm test`.
 
 ## Use it as a wallpaper
 
-You need [Node.js](https://nodejs.org/) 22 or later.
-
-1. Download `wordclock2-wallpaper.zip` from the [latest release](https://github.com/Core121/WordClock2/releases/latest) and extract it. Or run `npm ci` and `npm run wallpaper`, then use the `dist/wallpaper` folder.
-2. If you don't have a project for the clock yet, open the Wallpaper Editor in Wallpaper Engine and drag `app/index.html` onto **Create Wallpaper**.
-3. Open the project in the editor, choose **Edit > Open in Explorer** and copy the folder's path. Then close the editor.
-4. In the extracted folder, run this with your project's path:
-
-   ```bash
-   node update-wallpaper.mjs "C:\path\to\your\project"
-   ```
-
-The script updates the clock and adds all the settings below. It keeps your title, preview, Workshop item and the default values you chose. The previous version goes in the `backups` folder next to the script.
-
-To publish the update, open the project in the editor and choose **Workshop > Share Wallpaper on Workshop**.
+Subscribe to it on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2224923860), then change the settings in Wallpaper Engine.
 
 ## Use it in a browser
 
@@ -92,6 +79,6 @@ The matched place is named under the weather. If it's the wrong one, add the sta
 
 The forecast updates every 30 minutes, when the date changes, and within a minute or so of the computer waking. If it can't be loaded, only the clock and the sky show, and it tries again every minute.
 
-Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and is free for non-commercial use. When the weather or a sky background is on, the location you enter is sent to Open-Meteo.
+Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and is free for non-commercial use. When the weather or a sky background is on, the location you enter is sent to Open-Meteo. The demo never contacts it.
 
 Icons are from [Meteocons](https://meteocons.com/) by Bas Milius, under the [MIT License](src/assets/weather/LICENSE). The icons and backgrounds stay still if your system is set to reduce motion.

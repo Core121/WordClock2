@@ -1,26 +1,10 @@
 import { computed, DestroyRef, inject, resource, Service } from '@angular/core';
-import { chooseAdvice, describeWeatherCode, Weather } from '../models/weather.model';
+import { chooseAdvice, describeWeatherCode, Place, Weather } from '../models/weather.model';
 import { SettingsService, TemperatureUnit } from './settings.service';
+import { findPlace, getForecast, isSampleWeather } from './weather-api';
 
 const MINUTE = 60_000;
 const REFRESH_INTERVAL = 30 * MINUTE;
-const REQUEST_TIMEOUT = 15_000;
-
-interface Place {
-  name: string;
-  admin1?: string;
-  latitude: number;
-  longitude: number;
-}
-
-interface GeocodingResponse {
-  results?: Place[];
-}
-
-interface ForecastResponse {
-  current: { temperature_2m: number; weather_code: number };
-  daily: { weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[] };
-}
 
 @Service()
 export class WeatherService {
@@ -32,7 +16,7 @@ export class WeatherService {
 
   private readonly placeResource = resource({
     params: () => this.location(),
-    loader: ({ params, abortSignal }) => this.findPlace(params, abortSignal),
+    loader: ({ params, abortSignal }) => findPlace(params, abortSignal),
   });
 
   private readonly forecast = resource({
@@ -40,8 +24,10 @@ export class WeatherService {
       const place = this.place();
       return place && { place, unit: this.settingsService.temperatureUnit() };
     },
-    loader: ({ params, abortSignal }) => this.getForecast(params.place, params.unit, abortSignal),
+    loader: ({ params, abortSignal }) => this.getWeather(params.place, params.unit, abortSignal),
   });
+
+  readonly isSample = isSampleWeather;
 
   /** Today's weather, or undefined while it is off, loading or unavailable. */
   readonly weather = computed(() => (this.forecast.hasValue() ? this.forecast.value() : undefined));
@@ -79,25 +65,8 @@ export class WeatherService {
     return now.getTime() - this.#forecastTime.getTime() >= REFRESH_INTERVAL || now.toDateString() !== this.#forecastTime.toDateString();
   }
 
-  /** Spells out the common regions that the search doesn't recognize. */
-  private async findPlace(location: string, abortSignal: AbortSignal): Promise<Place | undefined> {
-    const name = location.replace(/, *(UK|DC|D\.C\.)$/i, (_, region: string) => (region.toUpperCase() === 'UK' ? ', GB' : ', District of Columbia'));
-    const query = new URLSearchParams({ name, count: '1' });
-    const { results } = await this.getJson<GeocodingResponse>(`https://geocoding-api.open-meteo.com/v1/search?${query}`, abortSignal);
-    return results?.[0];
-  }
-
-  private async getForecast({ latitude, longitude }: Place, unit: TemperatureUnit, abortSignal: AbortSignal): Promise<Weather> {
-    const query = new URLSearchParams({
-      latitude: `${latitude}`,
-      longitude: `${longitude}`,
-      current: 'temperature_2m,weather_code',
-      daily: 'weather_code,temperature_2m_max,temperature_2m_min',
-      temperature_unit: unit,
-      timezone: 'auto',
-      forecast_days: '1',
-    });
-    const { current, daily } = await this.getJson<ForecastResponse>(`https://api.open-meteo.com/v1/forecast?${query}`, abortSignal);
+  private async getWeather(place: Place, unit: TemperatureUnit, abortSignal: AbortSignal): Promise<Weather> {
+    const { current, daily } = await getForecast(place, unit, abortSignal);
     this.#forecastTime = new Date();
     const celsius = unit === 'celsius' ? current.temperature_2m : ((current.temperature_2m - 32) * 5) / 9;
     return {
@@ -108,13 +77,5 @@ export class WeatherService {
       ...describeWeatherCode(daily.weather_code[0]),
       conditionNow: describeWeatherCode(current.weather_code).condition,
     };
-  }
-
-  private async getJson<T>(url: string, abortSignal: AbortSignal): Promise<T> {
-    const response = await fetch(url, { signal: AbortSignal.any([abortSignal, AbortSignal.timeout(REQUEST_TIMEOUT)]) });
-    if (!response.ok) {
-      throw new Error(`Weather request failed with status ${response.status}`);
-    }
-    return response.json();
   }
 }
