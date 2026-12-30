@@ -1,10 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  inject,
-  OnInit,
-  Renderer2,
-} from '@angular/core';
+import { Component, DOCUMENT, effect, inject } from '@angular/core';
 import { SettingsService } from './services/settings.service';
 import { FuzzyTimeComponent } from './fuzzy-time/fuzzy-time.component';
 
@@ -14,61 +8,48 @@ import { FuzzyTimeComponent } from './fuzzy-time/fuzzy-time.component';
   styleUrls: ['./app.component.scss'],
   imports: [FuzzyTimeComponent],
 })
-export class AppComponent implements OnInit {
-  private readonly el = inject(ElementRef);
-  private readonly renderer = inject(Renderer2);
+export class AppComponent {
+  private readonly document = inject(DOCUMENT);
   private readonly settingsService = inject(SettingsService);
 
-  ngOnInit(): void {
-    this.renderer.setStyle(
-      this.el.nativeElement.ownerDocument.body,
-      'backgroundColor',
-      this.settingsService.backgroundColor
-    );
+  constructor() {
+    effect(() => {
+      this.document.body.style.backgroundColor = this.settingsService.backgroundColor();
+    });
+
+    // Wallpaper Engine calls this with the initial user properties, then with each one that changes
     globalThis.wallpaperPropertyListener = {
       applyUserProperties: properties => {
-        console.log(properties);
         if (properties.fontcolor) {
-          let customColor = properties.fontcolor.value.split(' ');
-          customColor = customColor.map(function (c) {
-            return Math.ceil(c * 255);
-          });
-          const customColorAsCSS = 'rgb(' + customColor + ')';
-          this.settingsService.fontColor = customColorAsCSS;
+          this.settingsService.fontColor.set(this.toCssColor(properties.fontcolor.value));
         }
 
         if (properties.textalignment) {
-          this.settingsService.textAlignment = properties.textalignment.value;
+          this.settingsService.textAlignment.set(properties.textalignment.value);
         }
 
         if (properties.backgroundcolor) {
-          let customColor = properties.backgroundcolor.value.split(' ');
-          customColor = customColor.map(function (c) {
-            return Math.ceil(c * 255);
-          });
-          const customColorAsCSS = 'rgb(' + customColor + ')';
-          this.settingsService.backgroundColor = customColorAsCSS;
-          this.renderer.setStyle(
-            this.el.nativeElement.ownerDocument.body,
-            'backgroundColor',
-            this.settingsService.backgroundColor
-          );
+          this.settingsService.backgroundColor.set(this.toCssColor(properties.backgroundcolor.value));
         }
 
         if (properties.timeperiod) {
-          this.settingsService.timePeriodEnabled = properties.timeperiod.value;
+          this.settingsService.timePeriodEnabled.set(properties.timeperiod.value);
         }
 
         if (properties.fontsize) {
-          this.settingsService.fontSize = Number(
-            properties.fontsize?.value ?? 96
-          );
+          this.settingsService.fontSize.set(Number(properties.fontsize.value ?? 96));
         }
 
         if (properties.weekday) {
-          this.settingsService.weekDayEnabled = properties.weekday.value;
+          this.settingsService.weekDayEnabled.set(properties.weekday.value);
         }
       },
     };
+  }
+
+  /** Converts a Wallpaper Engine color, such as "1 0.5 0", to a CSS color. */
+  private toCssColor(value: string): string {
+    const channels = value.split(' ').map(channel => Math.ceil(Number(channel) * 255));
+    return `rgb(${channels.join(',')})`;
   }
 }

@@ -1,13 +1,11 @@
 export class WordTime {
-  public currentTime: Date;
   public weekDay = '';
   public hour = '';
   public minute = '';
   public preposition = '';
   public period = '';
 
-  constructor() {
-    this.currentTime = new Date();
+  constructor(public readonly currentTime = new Date()) {
     this.hour = this.getHoursInWords();
     this.minute = this.getMinutesInWords();
     this.preposition = this.getPreposition();
@@ -18,13 +16,13 @@ export class WordTime {
   private getHoursInWords(): string {
     let hour = this.currentTime.getHours();
     const minute = this.currentTime.getMinutes();
-    if (hour === 24 && minute === 0) {
+    if (hour === 0 && minute === 0) {
       return 'midnight';
     } else if (hour === 12 && minute === 0) {
       return 'noon';
     } else {
       hour = minute > 32 ? hour + 1 : hour;
-      hour = hour > 12 ? hour - 12 : hour;
+      hour = hour % 12 || 12;
       switch (hour) {
         case 1:
           return 'one';
@@ -57,11 +55,8 @@ export class WordTime {
   }
 
   private getMinutesInWords(): string {
-    const coeff = 1000 * 60 * 5;
-    const rounded = new Date(
-      Math.round(this.currentTime.getTime() / coeff) * coeff
-    );
-    switch (rounded.getMinutes()) {
+    const roundedMinute = Math.round(this.currentTime.getMinutes() / 5) * 5;
+    switch (roundedMinute) {
       case 5:
         return 'five past';
       case 10:
@@ -144,9 +139,12 @@ export class WordTime {
   }
 
   private getTimePeriod(): string {
+    if (this.hour === 'midnight' || this.hour === 'noon') {
+      return '';
+    }
+
     let currentHour = this.currentTime.getHours();
-    currentHour =
-      this.currentTime.getMinutes() > 32 ? currentHour + 1 : currentHour;
+    currentHour = this.currentTime.getMinutes() > 32 ? currentHour + 1 : currentHour;
     if (currentHour >= 5 && currentHour < 12) {
       return 'in the morning';
     } else if (currentHour >= 12 && currentHour < 17) {

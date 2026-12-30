@@ -1,17 +1,15 @@
 import { Component, inject, signal } from '@angular/core';
 import { WordTime } from '../models/word-time.model';
 import { SettingsService } from '../services/settings.service';
-import { NgStyle } from '@angular/common';
 
 @Component({
   selector: 'app-fuzzy-time',
   templateUrl: './fuzzy-time.component.html',
   styleUrls: ['./fuzzy-time.component.scss'],
-  imports: [NgStyle],
 })
 export class FuzzyTimeComponent {
-  wordTime = signal<WordTime | null>(new WordTime());
-  settingsService = inject(SettingsService);
+  protected readonly wordTime = signal<WordTime | null>(new WordTime());
+  protected readonly settingsService = inject(SettingsService);
 
   constructor() {
     setInterval(async () => {
@@ -20,7 +18,7 @@ export class FuzzyTimeComponent {
         //  Triggers animate.leave
         this.wordTime.set(null);
 
-        //  Wait 1s for the exit animation to visually finish
+        //  Leave a short gap before the new time fades in
         await new Promise(resolve => setTimeout(resolve, 100));
 
         // Create new WordTime object, invoking all properties with new time
