@@ -44,7 +44,7 @@ describe('WeatherComponent', () => {
   };
 
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: new Date(2026, 0, 15, 12) });
     fetchMock.mockClear();
     vi.stubGlobal('fetch', fetchMock);
     places = {
