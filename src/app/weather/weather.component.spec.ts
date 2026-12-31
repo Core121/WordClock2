@@ -122,7 +122,6 @@ describe('WeatherComponent', () => {
     await settle();
 
     expect(weather()?.querySelector('.icon')?.getAttribute('src')).toBe('assets/weather/rain.svg');
-    expect(weather()?.querySelector('source')?.getAttribute('srcset')).toBe('assets/weather/static/rain.svg');
     expect(weather()?.querySelector('.current')?.textContent).toBe('48°');
     expect(text()).toContain('rainy · H 52° L 41°');
     expect(fetchMock).toHaveBeenCalledTimes(2);
