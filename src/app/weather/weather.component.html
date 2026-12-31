@@ -2,10 +2,7 @@
   <div class="weather">
     @switch (settingsService.weatherDisplay()) {
       @case ('icon') {
-        <picture>
-          <source media="(prefers-reduced-motion: reduce)" [srcset]="'assets/weather/static/' + weather.icon + '.svg'" />
-          <img class="icon" alt="" [src]="'assets/weather/' + weather.icon + '.svg'" />
-        </picture>
+        <img class="icon" alt="" [src]="'assets/weather/' + weather.icon + '.svg'" />
         <span class="current">{{ weather.current }}°</span>
         <span class="range">
           {{ language().conditions[weather.condition] }} · {{ language().highLow[0] }} {{ weather.high }}° {{ language().highLow[1] }}

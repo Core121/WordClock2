@@ -16,7 +16,7 @@ A customizable web wallpaper for [Wallpaper Engine](https://www.wallpaperengine.
 - Words or a classic letter grid
 - English, Spanish, German and French
 - Optional sky background that follows the sun, or live weather with rain, snow, fog and lightning
-- Optional weather for the day, as text or an animated icon, at the top or bottom
+- Optional weather for the day, as text or an icon, at the top or bottom
 - Optional time of day ("in the evening"), weekday, holiday messages and a birthday message
 
 ![The letter grid over live weather](docs/grid.jpg)
@@ -81,4 +81,4 @@ The forecast updates every 30 minutes, when the date changes, and within a minut
 
 Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and is free for non-commercial use. When the weather or a sky background is on, the location you enter is sent to Open-Meteo. The demo never contacts it.
 
-Icons are from [Meteocons](https://meteocons.com/) by Bas Milius, under the [MIT License](src/assets/weather/LICENSE). The icons and backgrounds stay still if your system is set to reduce motion.
+Icons are from [Meteocons](https://meteocons.com/) by Bas Milius, under the [MIT License](src/assets/weather/LICENSE). The backgrounds stay still if your system is set to reduce motion.
