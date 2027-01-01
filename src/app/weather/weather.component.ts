@@ -11,6 +11,7 @@ import { WeatherService } from '../services/weather.service';
     '[style.color]': 'settingsService.fontColor()',
     '[style.text-align]': 'settingsService.textAlignment()',
     '[style.font-size.px]': 'settingsService.fontSize() * 0.35',
+    '[style.--margin.vh]': 'settingsService.weatherMargin()',
   },
 })
 export class WeatherComponent {

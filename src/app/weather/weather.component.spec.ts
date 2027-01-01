@@ -146,6 +146,17 @@ describe('WeatherComponent', () => {
     expect(fixture.nativeElement.classList).toContain('top');
   });
 
+  it('keeps the chosen distance from the edge, such as above the taskbar', async () => {
+    settings.weatherDisplay.set('text');
+    settings.weatherLocation.set('Denver');
+    await settle();
+    expect(fixture.nativeElement.style.getPropertyValue('--margin')).toBe('6vh');
+
+    settings.weatherMargin.set(10);
+    await settle();
+    expect(fixture.nativeElement.style.getPropertyValue('--margin')).toBe('10vh');
+  });
+
   it('gets a new forecast, but not a new location, when the unit changes', async () => {
     settings.weatherDisplay.set('text');
     settings.weatherLocation.set('Denver');

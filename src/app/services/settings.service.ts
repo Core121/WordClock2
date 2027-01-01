@@ -39,6 +39,7 @@ export class SettingsService {
   readonly languageCode = signal<LanguageCode>('en');
   readonly clockStyle = signal<ClockStyle>('words');
   readonly clockPosition = signal<ClockPosition>('top');
+  readonly clockMargin = signal(18);
   readonly textChange = signal<TextChange>('fade');
   /** An encoded path, such as C%3A/Pictures/sun.jpg. */
   readonly backgroundImage = signal('');
@@ -47,10 +48,15 @@ export class SettingsService {
   readonly birthday = signal('');
   readonly weatherDisplay = signal<WeatherDisplay>('off');
   readonly weatherPosition = signal<WeatherPosition>('bottom');
+  /** Keeps the weather clear of the taskbar, for one. */
+  readonly weatherMargin = signal(6);
   readonly weatherLocation = signal('');
   readonly temperatureUnit = signal<TemperatureUnit>('fahrenheit');
 
   readonly language = computed(() => LANGUAGES[this.languageCode()]);
+
+  /** Whether the weather is loaded, to show it or for a background. Its place and credit then show. */
+  readonly usesWeather = computed(() => this.weatherDisplay() !== 'off' || this.background() !== 'color');
 
   /** Every setting, in the order that they are listed. Keep src/wallpaper/project.json in step. */
   readonly properties: Property[] = [
@@ -99,6 +105,15 @@ export class SettingsService {
         { label: 'Middle', value: 'middle' },
         { label: 'Bottom', value: 'bottom' },
       ],
+    },
+    {
+      key: 'clockmargin',
+      label: 'Clock distance from edge',
+      type: 'slider',
+      value: this.clockMargin,
+      min: 0,
+      max: 40,
+      isShown: () => this.clockPosition() !== 'middle',
     },
     {
       key: 'textchange',
@@ -153,7 +168,7 @@ export class SettingsService {
       type: 'textinput',
       value: this.weatherLocation,
       placeholder: 'Denver, CO',
-      isShown: () => this.weatherDisplay() !== 'off' || this.background() !== 'color',
+      isShown: () => this.usesWeather(),
     },
     {
       key: 'weatherposition',
@@ -164,7 +179,16 @@ export class SettingsService {
         { label: 'Bottom', value: 'bottom' },
         { label: 'Top', value: 'top' },
       ],
-      isShown: () => this.weatherDisplay() !== 'off' || this.background() !== 'color',
+      isShown: () => this.usesWeather(),
+    },
+    {
+      key: 'weathermargin',
+      label: 'Weather distance from edge',
+      type: 'slider',
+      value: this.weatherMargin,
+      min: 0,
+      max: 30,
+      isShown: () => this.usesWeather(),
     },
     {
       key: 'temperatureunit',

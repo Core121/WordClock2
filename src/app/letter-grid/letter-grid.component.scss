@@ -1,6 +1,6 @@
 :host {
-  // Fits the whole grid on the screen, with room for the weather
-  --cell: min(var(--size), 6.4vh, 7vw);
+  // Fits the whole grid on the screen, with room for the weather. Each row shrinks by its share of any extra margin.
+  --cell: min(var(--size), 6.4vh, calc(6.4vh - var(--extra-margin) / var(--rows)), 7vw);
 
   display: flex;
   margin: 0 10%;
@@ -10,7 +10,7 @@
   line-height: var(--cell);
 
   &.has-message {
-    --cell: min(var(--size), 5.8vh, 7vw);
+    --cell: min(var(--size), 5.8vh, calc(5.8vh - var(--extra-margin) / var(--rows)), 7vw);
   }
 }
 

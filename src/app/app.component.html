@@ -1,5 +1,5 @@
 <app-background />
-<div [class]="['layout', settingsService.clockPosition()]">
+<div [class]="['layout', settingsService.clockPosition()]" [style.--clock-margin.vh]="settingsService.clockMargin()">
   <main>
     @if (settingsService.clockStyle() === 'grid') {
       <app-letter-grid />

@@ -111,6 +111,38 @@ describe('AppComponent', () => {
     expect(page().querySelector('.layout')?.classList).toContain('bottom');
   });
 
+  it('keeps the clock and weather their chosen distance from the edge', () => {
+    applyProperties({ clockmargin: { value: 25 }, weathermargin: { value: 7 } });
+    fixture.detectChanges();
+
+    expect(settings.clockMargin()).toBe(25);
+    expect(settings.weatherMargin()).toBe(7);
+    expect(page().querySelector<HTMLElement>('.layout')?.style.getPropertyValue('--clock-margin')).toBe('25vh');
+  });
+
+  it('keeps the distances on the screen', () => {
+    applyProperties({ clockmargin: { value: 90 }, weathermargin: { value: -5 } });
+
+    expect(settings.clockMargin()).toBe(40);
+    expect(settings.weatherMargin()).toBe(0);
+  });
+
+  it('shrinks the letter grid to make room for larger distances, while the weather is in use', () => {
+    const grid = () => page().querySelector<HTMLElement>('app-letter-grid');
+    applyProperties({ clockstyle: { value: 'grid' }, language: { value: 'fr' }, clockmargin: { value: 20 }, weathermargin: { value: 13 } });
+    fixture.detectChanges();
+    expect(grid()?.style.getPropertyValue('--extra-margin')).toBe('2vh');
+    expect(grid()?.style.getPropertyValue('--rows')).toBe('11');
+
+    applyProperties({ weather: { value: 'text' } });
+    fixture.detectChanges();
+    expect(grid()?.style.getPropertyValue('--extra-margin')).toBe('12vh');
+
+    applyProperties({ clockposition: { value: 'middle' } });
+    fixture.detectChanges();
+    expect(grid()?.style.getPropertyValue('--extra-margin')).toBe('10vh');
+  });
+
   it('hides its own settings panel in Wallpaper Engine', () => {
     fixture.detectChanges();
     expect(page().querySelector('app-settings-panel')).not.toBeNull();
