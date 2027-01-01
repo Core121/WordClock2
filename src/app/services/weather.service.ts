@@ -10,9 +10,9 @@ const REFRESH_INTERVAL = 30 * MINUTE;
 export class WeatherService {
   private readonly settingsService = inject(SettingsService);
 
-  private readonly isNeeded = computed(() => this.settingsService.weatherDisplay() !== 'off' || this.settingsService.background() !== 'color');
-
-  private readonly location = computed(() => (this.isNeeded() ? this.settingsService.weatherLocation().trim() || undefined : undefined));
+  private readonly location = computed(() =>
+    this.settingsService.usesWeather() ? this.settingsService.weatherLocation().trim() || undefined : undefined
+  );
 
   private readonly placeResource = resource({
     params: () => this.location(),

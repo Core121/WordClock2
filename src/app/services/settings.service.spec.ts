@@ -18,6 +18,9 @@ describe('Wallpaper Engine project', () => {
       if (property.type === 'combo') {
         expect(rest.options).toEqual(property.options);
       }
+      if (property.type === 'slider') {
+        expect(rest).toMatchObject({ min: property.min, max: property.max, fraction: false });
+      }
     }
   });
 });

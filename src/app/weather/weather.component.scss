@@ -12,8 +12,13 @@
   }
 }
 
+// The margin keeps the weather clear of the edge of the screen, such as above the taskbar
 .weather {
-  padding: 3vh 10%;
+  padding: 3vh 10% var(--margin);
+
+  :host(.top) & {
+    padding: var(--margin) 10% 3vh;
+  }
 }
 
 .icon {
