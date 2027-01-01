@@ -2,7 +2,11 @@ import { Component, computed, inject } from '@angular/core';
 import { GridWords, LetterGrid } from '../languages/language';
 import { ClockService } from '../services/clock.service';
 import { OccasionService } from '../services/occasion.service';
-import { DEFAULT_CLOCK_MARGIN, DEFAULT_WEATHER_MARGIN, SettingsService } from '../services/settings.service';
+import { SettingsService } from '../services/settings.service';
+
+/** The distances from the edges, in vh, that the grid's sizes in letter-grid.component.scss leave room for. */
+const FITTED_CLOCK_MARGIN = 18;
+const FITTED_WEATHER_MARGIN = 3;
 
 interface Letter {
   text: string;
@@ -49,11 +53,11 @@ export class LetterGridComponent {
     return lightGrid(language.grid, language.gridWords(this.now()));
   });
 
-  /** How much further from their edges, in vh, the clock and weather sit than by default. The grid gives up that room. */
+  /** How much further from their edges, in vh, the clock and weather sit than the grid leaves room for. The grid gives up that room. */
   protected readonly extraMargin = computed(() => {
     const { clockPosition, clockMargin, weatherMargin, usesWeather } = this.settingsService;
-    const clock = clockPosition() === 'middle' ? 0 : clockMargin() - DEFAULT_CLOCK_MARGIN;
-    const weather = usesWeather() ? weatherMargin() - DEFAULT_WEATHER_MARGIN : 0;
+    const clock = clockPosition() === 'middle' ? 0 : clockMargin() - FITTED_CLOCK_MARGIN;
+    const weather = usesWeather() ? weatherMargin() - FITTED_WEATHER_MARGIN : 0;
     return clock + weather;
   });
 

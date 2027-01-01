@@ -150,11 +150,11 @@ describe('WeatherComponent', () => {
     settings.weatherDisplay.set('text');
     settings.weatherLocation.set('Denver');
     await settle();
-    expect(fixture.nativeElement.style.getPropertyValue('--margin')).toBe('3vh');
+    expect(fixture.nativeElement.style.getPropertyValue('--margin')).toBe('6vh');
 
-    settings.weatherMargin.set(8);
+    settings.weatherMargin.set(10);
     await settle();
-    expect(fixture.nativeElement.style.getPropertyValue('--margin')).toBe('8vh');
+    expect(fixture.nativeElement.style.getPropertyValue('--margin')).toBe('10vh');
   });
 
   it('gets a new forecast, but not a new location, when the unit changes', async () => {

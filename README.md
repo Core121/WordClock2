@@ -66,7 +66,7 @@ The keys are for Wallpaper Engine and the page address, such as <https://core121
 | `weather` | `off` (default), `text`, `icon` or `advice` | How today's weather is shown. Advice is a tip such as "Bring a sweater". |
 | `weatherlocation` | City, such as `Denver, CO` or `London, UK` | Where the weather is for |
 | `weatherposition` | `bottom` (default) or `top` | Where the weather goes on the screen |
-| `weathermargin` | 0 to 30 (default 3) | Distance of the weather from the top or bottom of the screen, in percent of its height. Raise it if the taskbar covers the weather. |
+| `weathermargin` | 0 to 30 (default 6) | Distance of the weather from the top or bottom of the screen, in percent of its height. The default clears a Windows taskbar at most sizes. Raise it if the taskbar still covers the weather. |
 | `temperatureunit` | `fahrenheit` (default) or `celsius` | Temperature unit |
 
 In the page address, write colors as hex without the `#`, such as `fontcolor=ff8000`.
